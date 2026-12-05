@@ -1,5 +1,8 @@
 package mod.emt.outerlands.proxy;
 
+import mod.emt.outerlands.dimension.ambience.OuterLandsSoundEventHandler;
+import net.minecraftforge.common.MinecraftForge;
+
 public class ClientProxy extends CommonProxy {
     @Override
     public void preInit() {
@@ -9,6 +12,8 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void init() {
         super.init();
+        MinecraftForge.EVENT_BUS.register(new OuterLandsSoundEventHandler());
+        OuterLandsSoundEventHandler.init();
     }
 
     @Override
