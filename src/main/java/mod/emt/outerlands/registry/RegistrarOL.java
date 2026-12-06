@@ -1,6 +1,10 @@
 package mod.emt.outerlands.registry;
 
 import mod.emt.outerlands.OuterLands;
+import mod.emt.outerlands.client.renderer.tile.RenderEldritchAltar;
+import mod.emt.outerlands.client.renderer.tile.RenderEldritchPortal;
+import mod.emt.outerlands.tiles.TileEldritchAltar;
+import mod.emt.outerlands.tiles.TileEldritchPortal;
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.item.Item;
@@ -10,6 +14,7 @@ import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.event.RegistryEvent;
+import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
@@ -33,6 +38,7 @@ public class RegistrarOL {
         IForgeRegistry<Block> registry = event.getRegistry();
         ModBlocksOL.initBlocks();
         ModBlocksOL.MOD_BLOCKS.forEach(registry::register);
+        ModBlocksOL.registerTileEntities();
     }
 
     @SubscribeEvent
@@ -58,6 +64,8 @@ public class RegistrarOL {
             ModelResourceLocation loc = new ModelResourceLocation(Objects.requireNonNull(item.getRegistryName()), "inventory");
             ModelLoader.setCustomModelResourceLocation(item, 0, loc);
         });
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEldritchAltar.class, new RenderEldritchAltar());
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEldritchPortal.class, new RenderEldritchPortal());
     }
 
     private static void registerBiome(Biome biome, String name, BiomeDictionary.Type... types) {

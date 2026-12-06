@@ -1,0 +1,19 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "model": "thaumicaugmentation:obelisk_cap.obj",
+    "transform": "forge:default-block",
+    "custom": {
+      "flip-v": true
+    },
+    "textures": {
+      "#Material": "thaumcraft:models/obelisk_cap",
+      "#Material_eye": "thaumicaugmentation:blocks/eldritch_eye",
+      "particle": "thaumcraft:models/obelisk_cap"
+    }
+  },
+  "variants": {
+    "normal": [{}],
+    "inventory": [{}]
+  }
+}

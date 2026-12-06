@@ -1,6 +1,6 @@
 package mod.emt.outerlands.items;
 
-import mod.emt.outerlands.dimension.TeleporterOuterLands;
+import mod.emt.outerlands.dimension.TeleporterOuterLandsTest;
 import mod.emt.outerlands.items.base.ItemBase;
 import mod.emt.outerlands.registry.ModDimensionsOL;
 import net.minecraft.entity.player.EntityPlayer;
@@ -28,7 +28,7 @@ public class ItemDimensionTester extends ItemBase {
             int targetDimension = player.isSneaking() ? 0 : ModDimensionsOL.OUTER_LANDS_ID;
 
             if (player.dimension != targetDimension) {
-                player.changeDimension(targetDimension, new TeleporterOuterLands());
+                player.changeDimension(targetDimension, new TeleporterOuterLandsTest());
             }
         }
 

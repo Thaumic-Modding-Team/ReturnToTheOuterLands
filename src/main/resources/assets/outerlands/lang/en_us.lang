@@ -1,1 +1,8 @@
 itemGroup.ReturnToTheOuterLandsTab=Return to The Outer Lands
+
+# Blocks
+tile.outerlands:eldritch_altar.name=The Outer Lands Altar
+tile.outerlands:eldritch_portal.name=The Outer Lands Portal
+
+# Items
+item.outerlands:eldritch_eye.name=Eldritch Eye
