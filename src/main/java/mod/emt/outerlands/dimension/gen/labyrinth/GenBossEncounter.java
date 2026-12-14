@@ -433,6 +433,8 @@ public final class GenBossEncounter extends GenCommon {
         float pitch = (float) -Math.toDegrees(Math.atan2(dy, distance));
 
         boss.setLocationAndAngles(x, y, z, yaw, pitch);
+        boss.rotationYawHead = boss.rotationYaw;
+        boss.renderYawOffset = boss.rotationYaw;
         boss.onInitialSpawn(world.getDifficultyForLocation(spawnPos), null);
 
         if (home != null) {
