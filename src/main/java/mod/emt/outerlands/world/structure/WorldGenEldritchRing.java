@@ -3,9 +3,9 @@ package mod.emt.outerlands.world.structure;
 import mod.emt.outerlands.dimension.gen.labyrinth.GenObelisk;
 import mod.emt.outerlands.dimension.gen.labyrinth.MazeHandler;
 import mod.emt.outerlands.registry.ModBlocksOL;
-import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenerator;
@@ -37,9 +37,9 @@ public class WorldGenEldritchRing extends WorldGenerator {
             {1, -3}
     };
 
-    // TODO: Check for plant type instead
-    protected boolean isValidGround(Block block) {
-        return block == Blocks.STONE || block == Blocks.SAND || block == Blocks.HARDENED_CLAY || block == Blocks.GRASS || block == Blocks.GRAVEL || block == Blocks.DIRT;
+    protected boolean isValidGround(World world, BlockPos pos) {
+        IBlockState state = world.getBlockState(pos);
+        return !state.getBlock().isReplaceable(world, pos) && state.isSideSolid(world, pos, EnumFacing.UP);
     }
 
     public boolean locationIsValidSpawn(World world, BlockPos pos) {
@@ -47,25 +47,20 @@ public class WorldGenEldritchRing extends WorldGenerator {
 
         while (!world.isAirBlock(pos.up(distanceToAir))) {
             distanceToAir++;
+
             if (distanceToAir > 2) {
                 return false;
             }
         }
 
         BlockPos groundPos = pos.up(distanceToAir - 1);
-        Block ground = world.getBlockState(groundPos).getBlock();
-        Block above = world.getBlockState(groundPos.up()).getBlock();
-        Block below = world.getBlockState(groundPos.down()).getBlock();
+        IBlockState ground = world.getBlockState(groundPos);
 
-        if (above != Blocks.AIR) {
-            return false;
-        }
-
-        if (isValidGround(ground)) {
+        if (isValidGround(world, groundPos)) {
             return true;
         }
 
-        return (ground == Blocks.SNOW_LAYER || ground == Blocks.TALLGRASS) && isValidGround(below);
+        return ground.getBlock().isReplaceable(world, groundPos) && isValidGround(world, groundPos.down());
     }
 
     @Override
