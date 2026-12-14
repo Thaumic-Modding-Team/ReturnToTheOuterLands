@@ -3,6 +3,7 @@ package mod.emt.outerlands.dimension;
 import mod.emt.outerlands.tiles.TileEldritchPortal;
 import net.minecraft.entity.Entity;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -106,7 +107,7 @@ public class TeleporterOuterLands implements ITeleporter {
                 double halfWidth = entity.width / 2.0D;
                 AxisAlignedBB bounds = new AxisAlignedBB(x - halfWidth, y, z - halfWidth, x + halfWidth, y + entity.height, z + halfWidth);
 
-                if (world.getWorldBorder().contains(target) && world.getCollisionBoxes(entity, bounds).isEmpty() && !world.containsAnyLiquid(bounds) && world.getBlockState(target.down()).isTopSolid()) {
+                if (world.getWorldBorder().contains(target) && world.getCollisionBoxes(entity, bounds).isEmpty() && !world.containsAnyLiquid(bounds) && world.isSideSolid(target.down(), EnumFacing.UP)) {
                     return target;
                 }
             }
