@@ -18,6 +18,9 @@ import thecodex6824.thaumicaugmentation.api.block.property.ITAStoneType.StoneTyp
 import java.util.*;
 import javax.annotation.Nullable;
 
+// TODO: Port rune trap blocks from older versions (not the decorative ones added by TA) that shock you and increase warp
+// TODO: Finalize vacuum blocks
+// TODO: Make a non-decorative glyph block that always drops curios when broken
 public class GenCommon {
     protected static final int PUNCTURE = 1;
     protected static final int STONE = 2;
