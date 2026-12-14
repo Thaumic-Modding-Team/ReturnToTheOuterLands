@@ -3,7 +3,6 @@ package mod.emt.outerlands.blocks;
 import mod.emt.outerlands.OuterLands;
 import mod.emt.outerlands.registry.ModItemsOL;
 import mod.emt.outerlands.tiles.TileEldritchAltar;
-
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockFaceShape;
@@ -18,6 +17,7 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.NotNull;
@@ -106,11 +106,18 @@ public class BlockEldritchAltar extends Block {
         }
 
         TileEldritchAltar altar = (TileEldritchAltar) tile;
-        if (altar.getEyes() >= 4) {
+        if (altar.hasAllEyes()) {
             return true;
         }
 
         if (!world.isRemote) {
+            // Ensures that a labyrinth exists before accepting an eye
+            if (!altar.checkForMaze()) {
+                // TODO: Translation support (I was lazy)
+                player.sendStatusMessage(new TextComponentString("Unable to establish a connection to the Outer Lands."), true);
+                return true;
+            }
+
             altar.setEyes(altar.getEyes() + 1);
 
             if (!player.capabilities.isCreativeMode) {

@@ -65,27 +65,32 @@ public class OuterLandsChunkGenerator implements IChunkGenerator {
     public void populate(int chunkX, int chunkZ) {
         boolean previousFallInstantly = BlockFalling.fallInstantly;
         BlockFalling.fallInstantly = true;
-        int x = chunkX * 16;
-        int z = chunkZ * 16;
-        random.setSeed(world.getSeed());
-        long xSeed = random.nextLong() / 2L * 2L + 1L;
-        long zSeed = random.nextLong() / 2L * 2L + 1L;
-        random.setSeed((chunkX * xSeed + chunkZ * zSeed) ^ world.getSeed());
-        ForgeEventFactory.onChunkPopulate(true, this, world, random, chunkX, chunkZ, false);
-        Biome biome = world.getBiome(new BlockPos(x + 16, 10, z + 16));
-        biome.decorate(world, random, new BlockPos(x, 0, z));
-        ForgeEventFactory.onChunkPopulate(false, this, world, random, chunkX, chunkZ, false);
-        BlockFalling.fallInstantly = previousFallInstantly;
-    }
 
-    @Override
-    public boolean generateStructures(@NotNull Chunk chunk, int chunkX, int chunkZ) {
-        return false;
+        try {
+            int x = chunkX * 16;
+            int z = chunkZ * 16;
+            Random populationRandom = new Random(world.getSeed());
+            long xSeed = populationRandom.nextLong() / 2L * 2L + 1L;
+            long zSeed = populationRandom.nextLong() / 2L * 2L + 1L;
+            populationRandom.setSeed((chunkX * xSeed + chunkZ * zSeed) ^ world.getSeed());
+
+            ForgeEventFactory.onChunkPopulate(true, this, world, populationRandom, chunkX, chunkZ, false);
+            Biome biome = world.getBiomeProvider().getBiome(new BlockPos(x + 8, 10, z + 8));
+            biome.decorate(world, populationRandom, new BlockPos(x, 0, z));
+            ForgeEventFactory.onChunkPopulate(false, this, world, populationRandom, chunkX, chunkZ, false);
+        } finally {
+            BlockFalling.fallInstantly = previousFallInstantly;
+        }
     }
 
     @Override
     public @NotNull List<Biome.SpawnListEntry> getPossibleCreatures(@NotNull EnumCreatureType creatureType, @NotNull BlockPos pos) {
         return world.getBiome(pos).getSpawnableList(creatureType);
+    }
+
+    @Override
+    public boolean generateStructures(@NotNull Chunk chunk, int chunkX, int chunkZ) {
+        return false;
     }
 
     @Nullable

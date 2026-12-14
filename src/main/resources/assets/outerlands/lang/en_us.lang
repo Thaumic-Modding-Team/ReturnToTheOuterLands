@@ -2,7 +2,13 @@ itemGroup.ReturnToTheOuterLandsTab=Return to The Outer Lands
 
 # Blocks
 tile.outerlands:eldritch_altar.name=The Outer Lands Altar
+tile.outerlands:outer_lands_lock.boss.name=The Outer Lands Boss Lock
+tile.outerlands:outer_lands_lock.labyrinth.name=The Outer Lands Labyrinth Lock
+tile.outerlands:outer_lands_lock.library.name=The Outer Lands Library Lock
+tile.outerlands:outer_lands_lock.prison.name=The Outer Lands Prison Lock
 tile.outerlands:eldritch_portal.name=The Outer Lands Portal
+tile.outerlands:outer_lands_starfield.name=The Outer Lands Starfield
+tile.outerlands:vacuum_block.name=The Outer Lands Vacuum Block
 
 # Items
 item.outerlands:eldritch_eye.name=Eldritch Eye

@@ -3,6 +3,7 @@ package mod.emt.outerlands.registry;
 import mod.emt.outerlands.dimension.OuterLandsProvider;
 import net.minecraft.world.DimensionType;
 import net.minecraftforge.common.DimensionManager;
+import thaumcraft.common.world.biomes.BiomeHandler;
 
 public class ModDimensionsOL {
     // TODO: Make ID configurable
@@ -12,6 +13,7 @@ public class ModDimensionsOL {
     public static void init() {
         registerDimensionTypes();
         registerDimensions();
+        BiomeHandler.addDimBlacklist(OUTER_LANDS_ID, 0);
     }
 
     private static void registerDimensionTypes() {

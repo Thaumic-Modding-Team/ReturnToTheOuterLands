@@ -2,7 +2,6 @@ package mod.emt.outerlands.blocks;
 
 import mod.emt.outerlands.OuterLands;
 import mod.emt.outerlands.tiles.TileEldritchPortal;
-
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockFaceShape;
@@ -20,12 +19,11 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-
 import org.jetbrains.annotations.NotNull;
-
 import javax.annotation.Nullable;
 import java.util.Objects;
 
+// TODO: Fix block model
 public class BlockEldritchPortal extends Block {
     public BlockEldritchPortal(String name) {
         super(Material.PORTAL);

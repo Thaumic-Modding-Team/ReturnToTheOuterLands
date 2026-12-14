@@ -1,9 +1,8 @@
 package mod.emt.outerlands.tiles;
 
 import mod.emt.outerlands.dimension.TeleporterOuterLands;
-import mod.emt.outerlands.dimension.gen.labyrinth.GenPortal;
+import mod.emt.outerlands.dimension.gen.labyrinth.MazeHandler;
 import mod.emt.outerlands.registry.ModDimensionsOL;
-
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
@@ -16,16 +15,19 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.DimensionType;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
-
+import net.minecraftforge.common.util.Constants;
 import org.jetbrains.annotations.NotNull;
-
 import thaumcraft.common.lib.SoundsTC;
 
 import javax.annotation.Nullable;
 
 public class TileEldritchPortal extends TileEntity implements ITickable {
+    private static final String RETURN_PORTAL_TAG = "OuterLandsReturnPortal";
+    private static final String RETURN_POSITION_TAG = "Position";
+
     public static final int OPEN_DURATION = 30;
     private static final int SOUND_INTERVAL = 250;
 
@@ -112,32 +114,36 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
         }
 
         int dimension = world.provider.getDimension();
-        int destinationDimension;
+        boolean entering = dimension == DimensionType.OVERWORLD.getId();
 
-        if (dimension == 0) {
-            destinationDimension = ModDimensionsOL.OUTER_LANDS_ID;
-        } else if (dimension == ModDimensionsOL.OUTER_LANDS_ID) {
-            destinationDimension = 0;
-        } else {
+        if (!entering && dimension != ModDimensionsOL.OUTER_LANDS_ID) {
             return false;
         }
 
+        int destinationDimension = entering ? ModDimensionsOL.OUTER_LANDS_ID : 0;
+        int chunkX = pos.getX() >> 4;
+        int chunkZ = pos.getZ() >> 4;
         WorldServer destinationWorld = server.getWorld(destinationDimension);
 
         if (destinationWorld == null) {
-            System.out.println("[Outer Lands] Destination world unavailable");
             return false;
         }
 
-        int chunkX = pos.getX() >> 4;
-        int chunkZ = pos.getZ() >> 4;
         BlockPos destinationPortal;
 
-        if (destinationDimension == ModDimensionsOL.OUTER_LANDS_ID) {
-            destinationPortal = GenPortal.generate(destinationWorld, chunkX, chunkZ);
+        if (entering) {
+            if (!MazeHandler.hasEntrance(world, chunkX, chunkZ)) {
+                System.out.println("[Outer Lands] No registered labyrinth entrance");
+                return false;
+            }
+
+            destinationPortal = MazeHandler.prepareEntrance(destinationWorld, chunkX, chunkZ);
         } else {
-            destinationWorld.getChunkProvider().provideChunk(chunkX, chunkZ);
-            destinationPortal = TeleporterOuterLands.findPortal(destinationWorld, pos);
+            destinationPortal = getReturnPortal(player, destinationWorld);
+
+            if (destinationPortal == null && !hasReturnPortal(player)) {
+                destinationPortal = TeleporterOuterLands.findPortalInChunk(destinationWorld, chunkX, chunkZ);
+            }
         }
 
         if (destinationPortal == null) {
@@ -145,7 +151,6 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
             return false;
         }
 
-        System.out.println("[Outer Lands] Destination portal: " + destinationPortal);
         BlockPos arrival = TeleporterOuterLands.findArrivalPosition(destinationWorld, destinationPortal, player);
 
         if (arrival == null) {
@@ -153,12 +158,54 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
             return false;
         }
 
-        System.out.println("[Outer Lands] Arrival position: " + arrival);
+        BlockPos sourcePortal = pos.toImmutable();
         player.changeDimension(destinationDimension, new TeleporterOuterLands(arrival));
 
-        // TODO: Research requirement to open the portal and place eyes
+        if (player.dimension != destinationDimension) {
+            return false;
+        }
 
-        return player.dimension == destinationDimension;
+        if (entering) {
+            saveReturnPortal(player, sourcePortal);
+            // TODO: Complete Outer Lands entry research
+        }
+
+        return true;
+    }
+
+    private static void saveReturnPortal(EntityPlayerMP player, BlockPos portal) {
+        NBTTagCompound data = player.getEntityData();
+        NBTTagCompound returnData = new NBTTagCompound();
+        returnData.setLong(RETURN_POSITION_TAG, portal.toLong());
+        data.setTag(RETURN_PORTAL_TAG, returnData);
+    }
+
+    private static boolean hasReturnPortal(EntityPlayerMP player) {
+        NBTTagCompound data = player.getEntityData();
+        return data.hasKey(RETURN_PORTAL_TAG, Constants.NBT.TAG_COMPOUND);
+    }
+
+    @Nullable
+    private static BlockPos getReturnPortal(EntityPlayerMP player, WorldServer world) {
+        if (!hasReturnPortal(player)) {
+            return null;
+        }
+
+        NBTTagCompound returnData = player.getEntityData().getCompoundTag(RETURN_PORTAL_TAG);
+
+        if (!returnData.hasKey(RETURN_POSITION_TAG, Constants.NBT.TAG_LONG)) {
+            return null;
+        }
+
+        BlockPos portal = BlockPos.fromLong(returnData.getLong(RETURN_POSITION_TAG));
+        world.getChunkProvider().provideChunk(portal.getX() >> 4, portal.getZ() >> 4);
+        TileEntity tile = world.getTileEntity(portal);
+
+        if (!(tile instanceof TileEldritchPortal) || tile.isInvalid()) {
+            return null;
+        }
+
+        return portal;
     }
 
     private void sync() {

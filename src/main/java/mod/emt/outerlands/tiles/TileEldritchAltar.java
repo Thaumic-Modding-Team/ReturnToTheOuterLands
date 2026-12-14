@@ -1,5 +1,6 @@
 package mod.emt.outerlands.tiles;
 
+import mod.emt.outerlands.dimension.gen.labyrinth.MazeHandler;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -13,15 +14,15 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.World;
-
 import org.jetbrains.annotations.NotNull;
-
 import thaumcraft.api.casters.IInteractWithCaster;
 import thaumcraft.common.lib.SoundsTC;
 
 import javax.annotation.Nullable;
 
+// TODO: Remove debug prints when finalized (or add checks for dev environments)
 public class TileEldritchAltar extends TileEntity implements IInteractWithCaster {
     private byte eyes = 0;
 
@@ -38,6 +39,29 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         return eyes >= 4;
     }
 
+    public boolean checkForMaze() {
+        if (world == null || world.isRemote || world.provider.getDimension() != 0) {
+            return false;
+        }
+
+        int chunkX = pos.getX() >> 4;
+        int chunkZ = pos.getZ() >> 4;
+
+        if (MazeHandler.hasEntrance(world, chunkX, chunkZ)) {
+            return true;
+        }
+
+        int w = 15 + world.rand.nextInt(8) * 2;
+        int h = 15 + world.rand.nextInt(8) * 2;
+
+        System.out.println("[Outer Lands] Generating labyrinth from altar");
+        System.out.println("[Outer Lands] Entrance chunk: " + chunkX + ", " + chunkZ);
+        System.out.println("[Outer Lands] Maze dimensions: " + w + " x " + h);
+        boolean generated = MazeHandler.generateMaze(world, chunkX, chunkZ, w, h, world.rand.nextLong());
+        System.out.println("[Outer Lands] Labyrinth generation result: " + generated);
+        return generated;
+    }
+
     @Override
     public boolean onCasterRightClick(@NotNull World world, @NotNull ItemStack stack, @NotNull EntityPlayer player, @NotNull BlockPos pos, @NotNull EnumFacing facing, @NotNull EnumHand hand) {
         if (!hasAllEyes()) {
@@ -50,10 +74,17 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         }
 
         TileEldritchPortal portal = (TileEldritchPortal) tile;
-        if (!world.isRemote && !portal.isOpen()) {
-            portal.setOpen(true);
-            world.playSound(null, pos, SoundsTC.wand, SoundCategory.BLOCKS, 1.0F, 1.0F);
-            world.playSound(null, pos.up(), SoundsTC.evilportal, SoundCategory.BLOCKS, 0.5F, 1.0F);
+        if (!world.isRemote) {
+            if (!checkForMaze()) {
+                player.sendStatusMessage(new TextComponentString("Unable to establish a connection to the Outer Lands."), true);
+                return true;
+            }
+
+            if (!portal.isOpen()) {
+                portal.setOpen(true);
+                world.playSound(null, pos, SoundsTC.wand, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                world.playSound(null, pos.up(), SoundsTC.evilportal, SoundCategory.BLOCKS, 0.5F, 1.0F);
+            }
         }
 
         return true;

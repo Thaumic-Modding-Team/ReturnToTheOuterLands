@@ -1,0 +1,25 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "model": "cube_all"
+  },
+  "variants": {
+    "exposed": {
+      "false": {
+        "textures": {
+          "all": "thaumicaugmentation:blocks/stone_void"
+        }
+      },
+      "true": {
+        "textures": {
+          "all": "outerlands:blocks/null"
+        }
+      }
+    },
+    "inventory": [{
+      "textures": {
+        "all": "outerlands:blocks/null"
+      }
+    }]
+  }
+}

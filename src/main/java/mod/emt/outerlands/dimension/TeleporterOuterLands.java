@@ -1,7 +1,6 @@
 package mod.emt.outerlands.dimension;
 
 import mod.emt.outerlands.tiles.TileEldritchPortal;
-
 import net.minecraft.entity.Entity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -9,19 +8,49 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.chunk.Chunk;
-
 import net.minecraftforge.common.util.ITeleporter;
 
 import javax.annotation.Nullable;
 
-// TODO: Unfinished, needs to be finalized when the actual labyrinth is implemented
 public class TeleporterOuterLands implements ITeleporter {
     private static final int SEARCH_RADIUS = 128;
+
+    private static final int[][] ARRIVAL_OFFSETS = {
+            {-1, -1},
+            {-1, 1},
+            {1, -1},
+            {1, 1}
+    };
 
     private final BlockPos destination;
 
     public TeleporterOuterLands(BlockPos destination) {
         this.destination = destination.toImmutable();
+    }
+
+    @Nullable
+    public static BlockPos findPortalInChunk(WorldServer world, int chunkX, int chunkZ) {
+        Chunk chunk = world.getChunkProvider().provideChunk(chunkX, chunkZ);
+        BlockPos portal = null;
+
+        for (TileEntity tile : chunk.getTileEntityMap().values()) {
+            if (!(tile instanceof TileEldritchPortal) || tile.isInvalid()) {
+                continue;
+            }
+
+            TileEldritchPortal eldritchPortal = (TileEldritchPortal) tile;
+            if (!eldritchPortal.isOpen()) {
+                continue;
+            }
+
+            if (portal != null) {
+                return null;
+            }
+
+            portal = tile.getPos().toImmutable();
+        }
+
+        return portal;
     }
 
     @Nullable
@@ -65,17 +94,11 @@ public class TeleporterOuterLands implements ITeleporter {
 
     @Nullable
     public static BlockPos findArrivalPosition(WorldServer world, BlockPos portal, Entity entity) {
-        int[][] offsets = {
-                {-1, -1},
-                {-1, 1},
-                {1, -1},
-                {1, 1}
-        };
+        int start = world.rand.nextInt(ARRIVAL_OFFSETS.length);
 
-        int start = world.rand.nextInt(offsets.length);
         for (int dy = 0; dy >= -2; --dy) {
-            for (int i = 0; i < offsets.length; ++i) {
-                int[] offset = offsets[(start + i) % offsets.length];
+            for (int i = 0; i < ARRIVAL_OFFSETS.length; ++i) {
+                int[] offset = ARRIVAL_OFFSETS[(start + i) % ARRIVAL_OFFSETS.length];
                 BlockPos target = portal.add(offset[0], dy, offset[1]);
                 double x = target.getX() + 0.5D;
                 double y = target.getY();

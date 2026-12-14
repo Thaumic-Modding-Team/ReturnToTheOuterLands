@@ -1,0 +1,194 @@
+package mod.emt.outerlands.blocks;
+
+import mod.emt.outerlands.OuterLands;
+import mod.emt.outerlands.registry.ModBlocksOL;
+import mod.emt.outerlands.tiles.TileStarfield;
+import net.minecraft.block.Block;
+import net.minecraft.block.material.MapColor;
+import net.minecraft.block.properties.PropertyBool;
+import net.minecraft.block.state.BlockStateContainer;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumBlockRenderType;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.NonNullList;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.IBlockAccess;
+import net.minecraft.world.World;
+
+import org.jetbrains.annotations.NotNull;
+import thecodex6824.thaumicaugmentation.api.block.property.IStarfieldGlassType;
+import thecodex6824.thaumicaugmentation.common.block.BlockStarfieldGlass;
+import thecodex6824.thaumicaugmentation.common.block.trait.IRenderableSides;
+
+import javax.annotation.Nullable;
+import java.util.Objects;
+
+public class BlockStarfield extends BlockStarfieldGlass {
+    public static final PropertyBool EXPOSED = PropertyBool.create("exposed");
+
+    public BlockStarfield(String name) {
+        super();
+        this.setRegistryName(OuterLands.MOD_ID, name);
+        this.setTranslationKey(Objects.requireNonNull(getRegistryName()).toString());
+        this.setCreativeTab(OuterLands.tabOL);
+        this.setDefaultState(getDefaultState().withProperty(IStarfieldGlassType.GLASS_TYPE, GlassType.GLASS_MIRROR).withProperty(EXPOSED, false));
+        this.setResistance(6000000.0F);
+        this.setBlockUnbreakable();
+    }
+
+    @Override
+    protected @NotNull BlockStateContainer createBlockState() {
+        return new BlockStateContainer.Builder(this).add(IStarfieldGlassType.GLASS_TYPE).add(EXPOSED).add(IRenderableSides.SIDES).build();
+    }
+
+    @Override
+    public int getMetaFromState(IBlockState state) {
+        return state.getValue(EXPOSED) ? 1 : 0;
+    }
+
+    @Override
+    public @NotNull IBlockState getStateFromMeta(int meta) {
+        return getDefaultState().withProperty(EXPOSED, (meta & 1) != 0);
+    }
+
+    @Override
+    public int damageDropped(IBlockState state) {
+        return 0;
+    }
+
+    @Override
+    public boolean hasTileEntity(IBlockState state) {
+        return state.getValue(EXPOSED);
+    }
+
+    @Override
+    @Nullable
+    public TileEntity createTileEntity(World world, IBlockState state) {
+        return state.getValue(EXPOSED) ? new TileStarfield() : null;
+    }
+
+    @Override
+    public @NotNull EnumBlockRenderType getRenderType(IBlockState state) {
+        return state.getValue(EXPOSED) ? EnumBlockRenderType.INVISIBLE : EnumBlockRenderType.MODEL;
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public boolean isOpaqueCube(IBlockState state) {
+        return !state.getValue(EXPOSED);
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public boolean isFullCube(@NotNull IBlockState state) {
+        return true;
+    }
+
+    @Override
+    public int getLightOpacity(IBlockState state, @NotNull IBlockAccess world, @NotNull BlockPos pos) {
+        return state.getValue(EXPOSED) ? 0 : 255;
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public @NotNull MapColor getMapColor(@NotNull IBlockState state, @NotNull IBlockAccess world, @NotNull BlockPos pos) {
+        return MapColor.BLACK;
+    }
+
+    @Override
+    public void getSubBlocks(CreativeTabs tab, NonNullList<ItemStack> items) {
+        if (tab == OuterLands.tabOL || tab == CreativeTabs.SEARCH) {
+            items.add(new ItemStack(this));
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void neighborChanged(@NotNull IBlockState state, @NotNull World world, @NotNull BlockPos pos, @NotNull Block block, @NotNull BlockPos fromPos) {
+        super.neighborChanged(state, world, pos, block, fromPos);
+
+        if (!world.isRemote) {
+            updateExposure(world, pos);
+            checkExposure(world, pos);
+        }
+    }
+
+    // Spawn vacuum blocks (considered as air) when exposed to the air
+    public void updateExposure(World world, BlockPos pos) {
+        if (world.isRemote || !world.isBlockLoaded(pos)) {
+            return;
+        }
+
+        IBlockState state = world.getBlockState(pos);
+        if (state.getBlock() != this) {
+            return;
+        }
+
+        boolean exposed = false;
+        boolean unloadedNeighbor = false;
+
+        for (EnumFacing face : EnumFacing.VALUES) {
+            BlockPos adjacent = pos.offset(face);
+
+            if (world.isOutsideBuildHeight(adjacent)) {
+                continue;
+            }
+
+            if (!world.isBlockLoaded(adjacent)) {
+                unloadedNeighbor = true;
+                continue;
+            }
+
+            IBlockState neighbor = world.getBlockState(adjacent);
+
+            if (neighbor.getBlock() == this) {
+                continue;
+            }
+
+            if (neighbor.getBlock() == ModBlocksOL.VACUUM_BLOCK || world.isAirBlock(adjacent)) {
+                exposed = true;
+                break;
+            }
+        }
+
+        if (!exposed && unloadedNeighbor) {
+            return;
+        }
+
+        if (state.getValue(EXPOSED) != exposed) {
+            world.setBlockState(pos, state.withProperty(EXPOSED, exposed), 18);
+        }
+    }
+
+    /**
+     * Generates vacuum in adjacent air blocks without
+     * replacing the Starfield itself.
+     */
+    @SuppressWarnings("deprecation")
+    public void checkExposure(World world, BlockPos pos) {
+        if (world.isRemote || world.provider.getDimension() != 43 || !world.isBlockLoaded(pos) || world.getBlockState(pos).getBlock() != this) {
+            return;
+        }
+
+        for (EnumFacing face : EnumFacing.VALUES) {
+            BlockPos adjacent = pos.offset(face);
+            if (world.isOutsideBuildHeight(adjacent) || !world.isBlockLoaded(adjacent)) {
+                continue;
+            }
+
+            IBlockState neighbor = world.getBlockState(adjacent);
+            if (neighbor.getBlock() == ModBlocksOL.VACUUM_BLOCK) {
+                continue;
+            }
+
+            if (world.isAirBlock(adjacent)) {
+                if (world.setBlockState(adjacent, ModBlocksOL.VACUUM_BLOCK.getStateFromMeta(1), 18)) {
+                    world.scheduleUpdate(adjacent, ModBlocksOL.VACUUM_BLOCK, 1);
+                }
+            }
+        }
+    }
+}

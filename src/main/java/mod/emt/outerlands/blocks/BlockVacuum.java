@@ -1,0 +1,382 @@
+package mod.emt.outerlands.blocks;
+
+import mod.emt.outerlands.OuterLands;
+import mod.emt.outerlands.registry.ModBlocksOL;
+import net.minecraft.block.Block;
+import net.minecraft.block.material.MapColor;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.properties.PropertyInteger;
+import net.minecraft.block.state.BlockFaceShape;
+import net.minecraft.block.state.BlockStateContainer;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.*;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.IBlockAccess;
+import net.minecraft.world.World;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+import org.jetbrains.annotations.NotNull;
+import thaumcraft.client.fx.ParticleEngine;
+import thaumcraft.client.fx.particles.FXGenericP2P;
+import thaumcraft.common.lib.SoundsTC;
+
+import java.util.Objects;
+import java.util.Random;
+
+public class BlockVacuum extends Block {
+    public static final PropertyInteger SPREAD = PropertyInteger.create("spread", 0, 12);
+
+    private static final int MAX_SPREAD = 12;
+    private static final int UPDATE_DELAY = 5;
+    private static final int UPDATE_FLAGS = 2 | 16;
+
+    public BlockVacuum(String name) {
+        super(new MaterialAiry(MapColor.AIR));
+        this.setDefaultState(blockState.getBaseState() .withProperty(SPREAD, 0));
+        this.setRegistryName(OuterLands.MOD_ID, name);
+        this.setTranslationKey(Objects.requireNonNull(getRegistryName()).toString());
+        this.setBlockUnbreakable();
+        this.setResistance(6000000.0F);
+        this.setTickRandomly(true);
+    }
+
+    @Override
+    protected @NotNull BlockStateContainer createBlockState() {
+        return new BlockStateContainer(this, SPREAD);
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public @NotNull IBlockState getStateFromMeta(int meta) {
+        return getDefaultState().withProperty(SPREAD, Math.max(0, Math.min(MAX_SPREAD, meta)));
+    }
+
+    @Override
+    public int getMetaFromState(IBlockState state) {
+        return state.getValue(SPREAD);
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public @NotNull EnumBlockRenderType getRenderType(@NotNull IBlockState state) {
+        return EnumBlockRenderType.INVISIBLE;
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public AxisAlignedBB getCollisionBoundingBox(@NotNull IBlockState state, @NotNull IBlockAccess world, @NotNull BlockPos pos) {
+        return NULL_AABB;
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public boolean isOpaqueCube(@NotNull IBlockState state) {
+        return false;
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public boolean isFullCube(@NotNull IBlockState state) {
+        return false;
+    }
+
+    @Override
+    public boolean isPassable(@NotNull IBlockAccess world, @NotNull BlockPos pos) {
+        return true;
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public @NotNull BlockFaceShape getBlockFaceShape(@NotNull IBlockAccess world, @NotNull IBlockState state, @NotNull BlockPos pos, @NotNull EnumFacing face) {
+        return BlockFaceShape.UNDEFINED;
+    }
+
+    @Override
+    public boolean canCollideCheck(@NotNull IBlockState state, boolean hitIfLiquid) {
+        return false;
+    }
+
+    @Override
+    public boolean isReplaceable(@NotNull IBlockAccess world, @NotNull BlockPos pos) {
+        return true;
+    }
+
+    @Override
+    public int getLightOpacity(IBlockState state, @NotNull IBlockAccess world, @NotNull BlockPos pos) {
+        return state.getValue(SPREAD) * 21;
+    }
+
+    @Override
+    public void getDrops(@NotNull NonNullList<ItemStack> drops, @NotNull IBlockAccess world, @NotNull BlockPos pos, @NotNull IBlockState state, int fortune) {
+    }
+
+    @Override
+    public void onBlockAdded(World world, @NotNull BlockPos pos, @NotNull IBlockState state) {
+        if (!world.isRemote) {
+            world.scheduleUpdate(pos, this, UPDATE_DELAY);
+        }
+    }
+
+    private void scheduleAdjacentVacuum(World world, BlockPos pos) {
+        for (EnumFacing face : EnumFacing.VALUES) {
+            BlockPos adjacent = pos.offset(face);
+
+            if (!world.isBlockLoaded(adjacent)) {
+                continue;
+            }
+
+            if (world.getBlockState(adjacent).getBlock() == this) {
+                world.scheduleUpdate(adjacent, this, UPDATE_DELAY);
+            }
+        }
+    }
+
+    private void check(World world, BlockPos pos, IBlockState state) {
+        if (world.isRemote || state.getBlock() != this) {
+            return;
+        }
+
+        int spread = state.getValue(SPREAD);
+        boolean connected = spread == 0;
+        boolean unloadedNeighbor = false;
+
+        // Check connection to a stronger vacuum source
+        if (!connected) {
+            for (EnumFacing face : EnumFacing.VALUES) {
+                BlockPos adjacent = pos.offset(face);
+
+                if (world.isOutsideBuildHeight(adjacent)) {
+                    continue;
+                }
+
+                if (!world.isBlockLoaded(adjacent)) {
+                    unloadedNeighbor = true;
+                    continue;
+                }
+
+                IBlockState neighbor = world.getBlockState(adjacent);
+                if ((isActiveStarfield(neighbor) && spread == 1) || (neighbor.getBlock() == this && neighbor.getValue(SPREAD) < spread)) {
+                    connected = true;
+                    break;
+                }
+            }
+        }
+
+        if (connected) {
+            // Spread into air or replace weaker vacuum
+            if (spread < MAX_SPREAD) {
+                for (EnumFacing face : EnumFacing.VALUES) {
+                    BlockPos adjacent = pos.offset(face);
+
+                    if (world.isOutsideBuildHeight(adjacent) || !world.isBlockLoaded(adjacent)) {
+                        continue;
+                    }
+
+                    IBlockState neighbor = world.getBlockState(adjacent);
+                    boolean air = neighbor.getBlock() == Blocks.AIR;
+                    boolean weakerVacuum = neighbor.getBlock() == this && neighbor.getValue(SPREAD) > spread + 1;
+
+                    if (air || weakerVacuum) {
+                        if (world.setBlockState(adjacent, getStateFromMeta(spread + 1), UPDATE_FLAGS)) {
+                            world.scheduleUpdate(adjacent, this, UPDATE_DELAY);
+                            world.scheduleUpdate(pos, this, UPDATE_DELAY);
+                            scheduleAdjacentVacuum(world, adjacent);
+                            break;
+                        }
+                    }
+                }
+            }
+        } else {
+            if (unloadedNeighbor) {
+                return;
+            }
+
+            // Weaken vacuum when sealed
+            if (spread < MAX_SPREAD) {
+                if (world.setBlockState(pos, getStateFromMeta(spread + 1), UPDATE_FLAGS)) {
+                    world.scheduleUpdate(pos, this, UPDATE_DELAY);
+                    scheduleAdjacentVacuum(world, pos);
+                }
+            } else {
+                // Remove vacuum when spread reaches zero
+                if (world.setBlockState(pos, Blocks.AIR.getDefaultState(), UPDATE_FLAGS)) {
+                    scheduleAdjacentVacuum(world, pos);
+                }
+            }
+        }
+    }
+
+    private boolean isActiveStarfield(IBlockState state) {
+        return state.getBlock() == ModBlocksOL.STARFIELD && state.getValue(BlockStarfield.EXPOSED);
+    }
+
+    private boolean hasStarfieldSource(World world, BlockPos pos) {
+        for (EnumFacing face : EnumFacing.VALUES) {
+            BlockPos adjacent = pos.offset(face);
+            if (!world.isOutsideBuildHeight(adjacent) && world.isBlockLoaded(adjacent) && isActiveStarfield(world.getBlockState(adjacent))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private BlockPos findSource(World world, BlockPos pos) {
+        IBlockState state = world.getBlockState(pos);
+
+        if (state.getBlock() != this) {
+            return pos;
+        }
+
+        int spread = state.getValue(SPREAD);
+
+        if (spread == 0) {
+            return pos;
+        }
+
+        for (EnumFacing face : EnumFacing.VALUES) {
+            BlockPos adjacent = pos.offset(face);
+
+            if (!world.isBlockLoaded(adjacent)) {
+                continue;
+            }
+
+            IBlockState neighbor = world.getBlockState(adjacent);
+
+            if (spread == 1 && isActiveStarfield(neighbor)) {
+                return adjacent;
+            }
+
+            if (neighbor.getBlock() == this && neighbor.getValue(SPREAD) < spread) {
+                return findSource(world, adjacent);
+            }
+        }
+
+        return pos;
+    }
+
+    @Override
+    public void updateTick(@NotNull World world, @NotNull BlockPos pos, @NotNull IBlockState state, @NotNull Random random) {
+        check(world, pos, state);
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void neighborChanged(@NotNull IBlockState state, World world, @NotNull BlockPos pos, @NotNull Block block, @NotNull BlockPos fromPos) {
+        if (!world.isRemote) {
+            world.scheduleUpdate(pos, this, UPDATE_DELAY);
+        }
+    }
+
+    @Override
+    public void breakBlock(@NotNull World world, @NotNull BlockPos pos, @NotNull IBlockState state) {
+        super.breakBlock(world, pos, state);
+
+        if (!world.isRemote) {
+            scheduleAdjacentVacuum(world, pos);
+        }
+    }
+
+    @Override
+    public void onEntityCollision(@NotNull World world, @NotNull BlockPos pos, @NotNull IBlockState state, @NotNull Entity entity) {
+        if (entity instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) entity;
+
+            if (player.capabilities.isCreativeMode || player.isSpectator()) {
+                return;
+            }
+        }
+
+        if (entity.isEntityInvulnerable(DamageSource.DROWN)) {
+            return;
+        }
+
+        int spread = state.getValue(SPREAD);
+
+        // TODO: Use custom damage type rather than reusing the drown damage type
+        if (!world.isRemote && (spread == 0 || !(entity instanceof EntityLiving) || !((EntityLiving) entity).canBreatheUnderwater())
+                && (spread == 0 || world.rand.nextInt(2000) < MAX_SPREAD - spread)) {
+            entity.attackEntityFrom(DamageSource.DROWN, spread == 0 ? 10.0F : 1.0F);
+        }
+
+        // TODO: Restrict eldritch and taint mobs from being sucked in
+        // Pull entities toward stronger vacuum blocks
+        if (spread > 0 && (entity.canBePushed() || entity instanceof EntityItem)) {
+            for (EnumFacing face : EnumFacing.VALUES) {
+                BlockPos adjacent = pos.offset(face);
+
+                if (!world.isBlockLoaded(adjacent)) {
+                    continue;
+                }
+
+                IBlockState neighbor = world.getBlockState(adjacent);
+
+                if ((spread == 1 && isActiveStarfield(neighbor)) || (neighbor.getBlock() == this && neighbor.getValue(SPREAD) < spread)) {
+                    entity.motionX += (float) face.getXOffset() / (25.0F * (spread + 1));
+                    entity.motionY += (float) face.getYOffset() / ((entity instanceof EntityItem ? 1.0F : 10.0F) * (spread + 1));
+                    entity.motionZ += (float) face.getZOffset() / (25.0F * (spread + 1));
+                }
+            }
+        }
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void randomDisplayTick(IBlockState state, @NotNull World world, @NotNull BlockPos pos, @NotNull Random random) {
+        int spread = state.getValue(SPREAD);
+
+        if (spread > 3 && random.nextInt(500) < spread) {
+            BlockPos source = findSource(world, pos);
+
+            // TODO: Might need custom particles?
+            if (!source.equals(pos)) {
+                FXGenericP2P particle = new FXGenericP2P(world, pos.getX() + random.nextFloat(), pos.getY() + random.nextFloat(), pos.getZ() + random.nextFloat(), source.getX() + 0.5, source.getY() + 0.5, source.getZ() + 0.5);
+                particle.setRBGColorF(1.0F, 1.0F, 1.0F);
+                particle.setAlphaF(0.4F);
+                particle.setGridSize(64);
+                particle.setParticles(192, 14, 1);
+                particle.setLoop(true);
+                particle.setScale(3.0F);
+                particle.setLayer(0);
+                ParticleEngine.addEffect(world, particle);
+            }
+        }
+
+        // TODO: Remove this in favor of a looping ambient sound, otherwise it's rather annoying
+        if (random.nextInt(33) == 0 && (spread == 0 || (spread == 1 && hasStarfieldSource(world, pos)))) {
+            world.playSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundsTC.wind, SoundCategory.AMBIENT, 0.33F, 1.0F, true);
+        }
+    }
+
+    public static class MaterialAiry extends Material {
+        public MaterialAiry(MapColor color) {
+            super(color);
+        }
+
+        @Override
+        public boolean isSolid() {
+            return false;
+        }
+
+        @Override
+        public boolean isReplaceable() {
+            return true;
+        }
+
+        @Override
+        public boolean blocksLight() {
+            return false;
+        }
+
+        @Override
+        public boolean blocksMovement() {
+            return false;
+        }
+    }
+}

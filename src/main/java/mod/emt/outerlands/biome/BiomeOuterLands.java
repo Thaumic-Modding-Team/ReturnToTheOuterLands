@@ -1,15 +1,18 @@
 package mod.emt.outerlands.biome;
 
+import com.invadermonky.thaumicapi.api.biome.ITaintedBiome;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkPrimer;
 import org.jetbrains.annotations.NotNull;
+import thaumcraft.common.entities.monster.EntityInhabitedZombie;
 import thecodex6824.thaumicaugmentation.api.TABlocks;
 import thecodex6824.thaumicaugmentation.api.block.property.ITAStoneType;
+import thecodex6824.thaumicaugmentation.common.entity.EntityTAEldritchGuardian;
 
 import java.util.Random;
 
-public class BiomeOuterLands extends Biome {
+public class BiomeOuterLands extends Biome implements ITaintedBiome {
     public static BiomeProperties properties = new BiomeProperties("The Outer Lands");
 
     static {
@@ -29,6 +32,8 @@ public class BiomeOuterLands extends Biome {
         this.spawnableCreatureList.clear();
         this.spawnableMonsterList.clear();
         this.spawnableWaterCreatureList.clear();
+        this.spawnableMonsterList.add(new SpawnListEntry(EntityInhabitedZombie.class, 1, 1, 1));
+        this.spawnableMonsterList.add(new SpawnListEntry(EntityTAEldritchGuardian.class, 1, 1, 1));
     }
 
     @Override
@@ -43,5 +48,10 @@ public class BiomeOuterLands extends Biome {
 
     @Override
     public void genTerrainBlocks(@NotNull World world, @NotNull Random rand, @NotNull ChunkPrimer chunkPrimer, int x, int z, double noiseVal) {
+    }
+
+    @Override
+    public float getBaseFluxConcentration() {
+        return 0.25F;
     }
 }
