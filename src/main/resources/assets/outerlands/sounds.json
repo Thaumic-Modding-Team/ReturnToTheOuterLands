@@ -1,2 +1,7 @@
 {
+  "portal.open": {
+    "sounds": [
+      "outerlands:portal/open"
+    ]
+  }
 }

@@ -1,6 +1,7 @@
 package mod.emt.outerlands.tiles;
 
 import mod.emt.outerlands.dimension.gen.labyrinth.MazeHandler;
+import mod.emt.outerlands.registry.ModSoundsOL;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -82,7 +83,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
 
             if (!portal.isOpen()) {
                 portal.setOpen(true);
-                world.playSound(null, pos, SoundsTC.wand, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                world.playSound(null, pos, ModSoundsOL.PORTAL_OPEN.getSoundEvent(), SoundCategory.BLOCKS, 1.0F, 1.0F);
                 world.playSound(null, pos.up(), SoundsTC.evilportal, SoundCategory.BLOCKS, 0.5F, 1.0F);
             }
         }

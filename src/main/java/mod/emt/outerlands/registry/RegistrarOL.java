@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.block.statemap.StateMap;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemMultiTexture;
+import net.minecraft.util.SoundEvent;
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.client.event.ModelBakeEvent;
 import net.minecraftforge.client.event.ModelRegistryEvent;
@@ -133,6 +134,13 @@ public class RegistrarOL {
                 }
             }
         });
+    }
+
+    @SubscribeEvent
+    public static void onSoundEventRegistry(RegistryEvent.Register<SoundEvent> event) {
+        for (ModSoundsOL soundEvents : ModSoundsOL.values()) {
+            event.getRegistry().register(soundEvents.getSoundEvent());
+        }
     }
 
     private static void registerBiome(Biome biome, String name, BiomeDictionary.Type... types) {
