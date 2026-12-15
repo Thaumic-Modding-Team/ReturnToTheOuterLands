@@ -28,6 +28,7 @@ public class BiomeOuterLands extends Biome implements ITaintedBiome {
         this.topBlock = TABlocks.STONE.getDefaultState().withProperty(ITAStoneType.STONE_TYPE, ITAStoneType.StoneType.STONE_VOID);
         this.fillerBlock = TABlocks.STONE.getDefaultState().withProperty(ITAStoneType.STONE_TYPE, ITAStoneType.StoneType.STONE_VOID);
         this.flowers.clear();
+        this.decorator.mushroomsPerChunk = 0;
         this.spawnableCaveCreatureList.clear();
         this.spawnableCreatureList.clear();
         this.spawnableMonsterList.clear();
