@@ -24,6 +24,8 @@ import javax.annotation.Nullable;
 import java.util.Objects;
 
 public class BlockEldritchPortal extends Block {
+    private static final AxisAlignedBB INACTIVE_AABB = new AxisAlignedBB(0.4375D, 0.4375D, 0.4375D, 0.5625D, 0.5625D, 0.5625D);
+
     public BlockEldritchPortal(String name) {
         super(Material.PORTAL);
         this.setRegistryName(OuterLands.MOD_ID, name);
@@ -129,7 +131,13 @@ public class BlockEldritchPortal extends Block {
     @SuppressWarnings("deprecation")
     @Override
     public @NotNull AxisAlignedBB getBoundingBox(@NotNull IBlockState state, @NotNull IBlockAccess world, @NotNull BlockPos pos) {
-        return FULL_BLOCK_AABB;
+        TileEntity tile = world.getTileEntity(pos);
+
+        if (tile instanceof TileEldritchPortal && ((TileEldritchPortal) tile).isFullyOpen()) {
+            return FULL_BLOCK_AABB;
+        }
+
+        return INACTIVE_AABB;
     }
 
     @Override
