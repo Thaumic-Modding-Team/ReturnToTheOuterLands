@@ -10,5 +10,8 @@ tile.outerlands:eldritch_portal.name=The Outer Lands Portal
 tile.outerlands:outer_lands_starfield.name=The Outer Lands Starfield
 tile.outerlands:vacuum_block.name=The Outer Lands Vacuum Block
 
+# Death Messages
+death.attack.outerlands_black_hole=%1$s experienced spaghettification.
+
 # Items
 item.outerlands:eldritch_eye.name=Eldritch Eye

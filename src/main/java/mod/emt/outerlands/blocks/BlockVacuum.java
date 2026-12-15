@@ -2,6 +2,7 @@ package mod.emt.outerlands.blocks;
 
 import mod.emt.outerlands.OuterLands;
 import mod.emt.outerlands.registry.ModBlocksOL;
+import mod.emt.outerlands.util.OLDamageSource;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
@@ -10,7 +11,6 @@ import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
@@ -23,6 +23,8 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.jetbrains.annotations.NotNull;
+import thaumcraft.api.entities.IEldritchMob;
+import thaumcraft.api.entities.ITaintedMob;
 import thaumcraft.client.fx.ParticleEngine;
 import thaumcraft.client.fx.particles.FXGenericP2P;
 import thaumcraft.common.lib.SoundsTC;
@@ -31,11 +33,11 @@ import java.util.Objects;
 import java.util.Random;
 
 public class BlockVacuum extends Block {
-    public static final PropertyInteger SPREAD = PropertyInteger.create("spread", 0, 12);
+    private static final int damageSpread = 3;
+    private static final int maxSpread = 12;
+    private static final int updateDelay = 5;
 
-    private static final int MAX_SPREAD = 12;
-    private static final int UPDATE_DELAY = 5;
-    private static final int UPDATE_FLAGS = 2 | 16;
+    public static final PropertyInteger SPREAD = PropertyInteger.create("spread", 0, maxSpread);
 
     public BlockVacuum(String name) {
         super(new MaterialAiry(MapColor.AIR));
@@ -55,7 +57,7 @@ public class BlockVacuum extends Block {
     @SuppressWarnings("deprecation")
     @Override
     public @NotNull IBlockState getStateFromMeta(int meta) {
-        return getDefaultState().withProperty(SPREAD, Math.max(0, Math.min(MAX_SPREAD, meta)));
+        return getDefaultState().withProperty(SPREAD, Math.max(0, Math.min(maxSpread, meta)));
     }
 
     @Override
@@ -120,7 +122,7 @@ public class BlockVacuum extends Block {
     @Override
     public void onBlockAdded(World world, @NotNull BlockPos pos, @NotNull IBlockState state) {
         if (!world.isRemote) {
-            world.scheduleUpdate(pos, this, UPDATE_DELAY);
+            world.scheduleUpdate(pos, this, updateDelay);
         }
     }
 
@@ -133,7 +135,7 @@ public class BlockVacuum extends Block {
             }
 
             if (world.getBlockState(adjacent).getBlock() == this) {
-                world.scheduleUpdate(adjacent, this, UPDATE_DELAY);
+                world.scheduleUpdate(adjacent, this, updateDelay);
             }
         }
     }
@@ -171,7 +173,7 @@ public class BlockVacuum extends Block {
 
         if (connected) {
             // Spread into air or replace weaker vacuum
-            if (spread < MAX_SPREAD) {
+            if (spread < maxSpread) {
                 for (EnumFacing face : EnumFacing.VALUES) {
                     BlockPos adjacent = pos.offset(face);
 
@@ -184,9 +186,9 @@ public class BlockVacuum extends Block {
                     boolean weakerVacuum = neighbor.getBlock() == this && neighbor.getValue(SPREAD) > spread + 1;
 
                     if (air || weakerVacuum) {
-                        if (world.setBlockState(adjacent, getStateFromMeta(spread + 1), UPDATE_FLAGS)) {
-                            world.scheduleUpdate(adjacent, this, UPDATE_DELAY);
-                            world.scheduleUpdate(pos, this, UPDATE_DELAY);
+                        if (world.setBlockState(adjacent, getStateFromMeta(spread + 1), 18)) {
+                            world.scheduleUpdate(adjacent, this, updateDelay);
+                            world.scheduleUpdate(pos, this, updateDelay);
                             scheduleAdjacentVacuum(world, adjacent);
                             break;
                         }
@@ -199,14 +201,14 @@ public class BlockVacuum extends Block {
             }
 
             // Weaken vacuum when sealed
-            if (spread < MAX_SPREAD) {
-                if (world.setBlockState(pos, getStateFromMeta(spread + 1), UPDATE_FLAGS)) {
-                    world.scheduleUpdate(pos, this, UPDATE_DELAY);
+            if (spread < maxSpread) {
+                if (world.setBlockState(pos, getStateFromMeta(spread + 1), 18)) {
+                    world.scheduleUpdate(pos, this, updateDelay);
                     scheduleAdjacentVacuum(world, pos);
                 }
             } else {
                 // Remove vacuum when spread reaches zero
-                if (world.setBlockState(pos, Blocks.AIR.getDefaultState(), UPDATE_FLAGS)) {
+                if (world.setBlockState(pos, Blocks.AIR.getDefaultState(), 18)) {
                     scheduleAdjacentVacuum(world, pos);
                 }
             }
@@ -270,7 +272,7 @@ public class BlockVacuum extends Block {
     @Override
     public void neighborChanged(@NotNull IBlockState state, World world, @NotNull BlockPos pos, @NotNull Block block, @NotNull BlockPos fromPos) {
         if (!world.isRemote) {
-            world.scheduleUpdate(pos, this, UPDATE_DELAY);
+            world.scheduleUpdate(pos, this, updateDelay);
         }
     }
 
@@ -285,6 +287,10 @@ public class BlockVacuum extends Block {
 
     @Override
     public void onEntityCollision(@NotNull World world, @NotNull BlockPos pos, @NotNull IBlockState state, @NotNull Entity entity) {
+        if (entity instanceof IEldritchMob || entity instanceof ITaintedMob) {
+            return;
+        }
+
         if (entity instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) entity;
 
@@ -293,19 +299,18 @@ public class BlockVacuum extends Block {
             }
         }
 
-        if (entity.isEntityInvulnerable(DamageSource.DROWN)) {
+        if (entity.isEntityInvulnerable(OLDamageSource.BLACK_HOLE)) {
             return;
         }
 
         int spread = state.getValue(SPREAD);
 
-        // TODO: Use custom damage type rather than reusing the drown damage type
-        if (!world.isRemote && (spread == 0 || !(entity instanceof EntityLiving) || !((EntityLiving) entity).canBreatheUnderwater())
-                && (spread == 0 || world.rand.nextInt(2000) < MAX_SPREAD - spread)) {
-            entity.attackEntityFrom(DamageSource.DROWN, spread == 0 ? 10.0F : 1.0F);
+        if (!world.isRemote && spread <= damageSpread
+                && (spread == 0 || world.rand.nextInt(100) < maxSpread - spread)) {
+            entity.hurtResistantTime = 0;
+            entity.attackEntityFrom(OLDamageSource.BLACK_HOLE, spread == 0 ? 10.0F : 1.0F);
         }
 
-        // TODO: Restrict eldritch and taint mobs from being sucked in
         // Pull entities toward stronger vacuum blocks
         if (spread > 0 && (entity.canBePushed() || entity instanceof EntityItem)) {
             for (EnumFacing face : EnumFacing.VALUES) {
@@ -318,9 +323,10 @@ public class BlockVacuum extends Block {
                 IBlockState neighbor = world.getBlockState(adjacent);
 
                 if ((spread == 1 && isActiveStarfield(neighbor)) || (neighbor.getBlock() == this && neighbor.getValue(SPREAD) < spread)) {
-                    entity.motionX += (float) face.getXOffset() / (25.0F * (spread + 1));
-                    entity.motionY += (float) face.getYOffset() / ((entity instanceof EntityItem ? 1.0F : 10.0F) * (spread + 1));
-                    entity.motionZ += (float) face.getZOffset() / (25.0F * (spread + 1));
+                    float verticalResistance = entity instanceof EntityItem ? 1.0F : 15.0F;
+                    entity.motionX += (float) face.getXOffset() / (15.0F * (spread + 1));
+                    entity.motionY += (float) face.getYOffset() / (verticalResistance * (spread + 1));
+                    entity.motionZ += (float) face.getZOffset() / (15.0F * (spread + 1));
                 }
             }
         }
