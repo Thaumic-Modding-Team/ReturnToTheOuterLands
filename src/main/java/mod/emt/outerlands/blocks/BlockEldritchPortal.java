@@ -23,7 +23,6 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.Objects;
 
-// TODO: Fix block model
 public class BlockEldritchPortal extends Block {
     public BlockEldritchPortal(String name) {
         super(Material.PORTAL);
