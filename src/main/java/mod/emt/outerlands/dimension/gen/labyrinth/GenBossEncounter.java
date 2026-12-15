@@ -28,7 +28,6 @@ import java.util.Random;
 
 // TODO: Less hardcoded way to get more bosses in?
 // TODO: Crimson Praetor lacks a generated name and champion attribute like TA's Eldritch Warden
-// TODO: The research notes drop should be removed from Eldritch Golems and Eldritch Wardens while here, we're not in The Emptiness anymore
 public final class GenBossEncounter extends GenCommon {
     public static final byte GOLEM = 0;
     public static final byte WARDEN = 1;
