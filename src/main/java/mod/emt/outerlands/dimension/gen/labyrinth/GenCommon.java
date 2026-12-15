@@ -1,6 +1,7 @@
 package mod.emt.outerlands.dimension.gen.labyrinth;
 
 import mod.emt.outerlands.blocks.BlockStarfield;
+import mod.emt.outerlands.blocks.BlockVacuum;
 import mod.emt.outerlands.registry.ModBlocksOL;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockStairs;
@@ -19,7 +20,6 @@ import java.util.*;
 import javax.annotation.Nullable;
 
 // TODO: Port rune trap blocks from older versions (not the decorative ones added by TA) that shock you and increase warp
-// TODO: Finalize vacuum blocks
 // TODO: Make a non-decorative glyph block that always drops curios when broken
 public class GenCommon {
     protected static final int PUNCTURE = 1;
@@ -269,10 +269,6 @@ public class GenCommon {
 
                 int exposed = countExposedSides(world, pos);
                 if (exposed <= 0) {
-                    continue;
-                }
-
-                if (exposed != 1 && isVacuumVisible(world, pos)) {
                     continue;
                 }
 
@@ -562,7 +558,7 @@ public class GenCommon {
         for (EnumFacing facing : EnumFacing.values()) {
             BlockPos ventPos = pos.offset(facing);
 
-            if (!isInteriorDecorationPos(ventPos) || !world.isAirBlock(ventPos)) {
+            if (!isInteriorDecorationPos(ventPos) || !world.isAirBlock(ventPos) || isVacuumVisible(world, ventPos)) {
                 continue;
             }
 
@@ -581,7 +577,7 @@ public class GenCommon {
         for (EnumFacing facing : EnumFacing.values()) {
             BlockPos crystalPos = pos.offset(facing);
 
-            if (isInteriorDecorationPos(crystalPos) && world.isAirBlock(crystalPos)) {
+            if (isInteriorDecorationPos(crystalPos) && world.isAirBlock(crystalPos) && !isVacuumVisible(world, crystalPos)) {
                 Block crystal = getRandomCrystal(world.rand);
                 IBlockState state = crystal.getStateFromMeta(1 + world.rand.nextInt(3));
                 world.setBlockState(crystalPos, state, UPDATE_FLAGS);
@@ -594,7 +590,7 @@ public class GenCommon {
         for (EnumFacing facing : EnumFacing.values()) {
             BlockPos crystalPos = pos.offset(facing);
 
-            if (!isInteriorDecorationPos(crystalPos) || world.isOutsideBuildHeight(crystalPos) || !world.isAirBlock(crystalPos)) {
+            if (!isInteriorDecorationPos(crystalPos) || world.isOutsideBuildHeight(crystalPos) || !world.isAirBlock(crystalPos) || isVacuumVisible(world, crystalPos)) {
                 continue;
             }
 
@@ -609,7 +605,7 @@ public class GenCommon {
     }
 
     protected static void generateUrn(World world, BlockPos pos) {
-        if (!world.isAirBlock(pos.up())) {
+        if (!world.isAirBlock(pos.up()) || isVacuumVisible(world, pos.up())) {
             return;
         }
 
@@ -675,7 +671,32 @@ public class GenCommon {
     }
 
     protected static boolean isVacuumVisible(World world, BlockPos pos) {
-        // TODO
+        for (EnumFacing facing : EnumFacing.VALUES) {
+            for (int distance = 1; distance <= 4; ++distance) {
+                BlockPos target = pos.offset(facing, distance);
+                if (world.isOutsideBuildHeight(target) || !world.isBlockLoaded(target)) {
+                    break;
+                }
+
+                IBlockState state = world.getBlockState(target);
+                if (state.getBlock() == ModBlocksOL.STARFIELD) {
+                    if (state.getValue(BlockStarfield.EXPOSED)) {
+                        return true;
+                    }
+
+                    break;
+                }
+
+                if (state.getBlock() instanceof BlockVacuum) {
+                    return true;
+                }
+
+                if (!world.isAirBlock(target)) {
+                    break;
+                }
+            }
+        }
+
         return false;
     }
 
