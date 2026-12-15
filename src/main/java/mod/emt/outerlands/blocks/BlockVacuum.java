@@ -1,6 +1,7 @@
 package mod.emt.outerlands.blocks;
 
 import mod.emt.outerlands.OuterLands;
+import mod.emt.outerlands.client.fx.FXVacuumVortex;
 import mod.emt.outerlands.registry.ModBlocksOL;
 import mod.emt.outerlands.util.OLDamageSource;
 import net.minecraft.block.Block;
@@ -18,6 +19,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.*;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
@@ -27,7 +29,6 @@ import thaumcraft.api.entities.IEldritchMob;
 import thaumcraft.api.entities.ITaintedMob;
 import thaumcraft.client.fx.ParticleEngine;
 import thaumcraft.client.fx.particles.FXGenericP2P;
-import thaumcraft.common.lib.SoundsTC;
 
 import java.util.Objects;
 import java.util.Random;
@@ -41,7 +42,7 @@ public class BlockVacuum extends Block {
 
     public BlockVacuum(String name) {
         super(new MaterialAiry(MapColor.AIR));
-        this.setDefaultState(blockState.getBaseState() .withProperty(SPREAD, 0));
+        this.setDefaultState(blockState.getBaseState().withProperty(SPREAD, 0));
         this.setRegistryName(OuterLands.MOD_ID, name);
         this.setTranslationKey(Objects.requireNonNull(getRegistryName()).toString());
         this.setBlockUnbreakable();
@@ -340,7 +341,6 @@ public class BlockVacuum extends Block {
         if (spread > 3 && random.nextInt(500) < spread) {
             BlockPos source = findSource(world, pos);
 
-            // TODO: Might need custom particles?
             if (!source.equals(pos)) {
                 FXGenericP2P particle = new FXGenericP2P(world, pos.getX() + random.nextFloat(), pos.getY() + random.nextFloat(), pos.getZ() + random.nextFloat(), source.getX() + 0.5, source.getY() + 0.5, source.getZ() + 0.5);
                 particle.setRBGColorF(1.0F, 1.0F, 1.0F);
@@ -354,9 +354,57 @@ public class BlockVacuum extends Block {
             }
         }
 
-        // TODO: Remove this in favor of a looping ambient sound, otherwise it's rather annoying
-        if (random.nextInt(33) == 0 && (spread == 0 || (spread == 1 && hasStarfieldSource(world, pos)))) {
-            world.playSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundsTC.wind, SoundCategory.AMBIENT, 0.33F, 1.0F, true);
+        if (spread > 0 && spread <= 6 && random.nextInt(30) < 7 - spread) {
+            BlockPos source = findSource(world, pos);
+
+            if (!source.equals(pos)) {
+                spawnVacuumVortex(world, pos, source, random);
+            }
+        }
+
+        if (spread <= maxSpread) {
+            OuterLands.proxy.playVacuumSound(world, findSource(world, pos));
+        }
+    }
+
+    @SideOnly(Side.CLIENT)
+    private void spawnVacuumVortex(World world, BlockPos pos, BlockPos source, Random random) {
+        Vec3d target = new Vec3d(source).add(0.5D, 0.5D, 0.5D);
+        Vec3d center = new Vec3d(pos).add(0.5D, 0.5D, 0.5D);
+        Vec3d direction = center.subtract(target).normalize();
+        EnumFacing facing = null;
+        double alignment = -Double.MAX_VALUE;
+
+        for (EnumFacing face : EnumFacing.VALUES) {
+            BlockPos adjacent = source.offset(face);
+
+            if (!world.isBlockLoaded(adjacent)) {
+                continue;
+            }
+
+            if (world.getBlockState(adjacent).getBlock() != this) {
+                continue;
+            }
+
+            Vec3d normal = new Vec3d(face.getDirectionVec());
+            double dot = direction.dotProduct(normal);
+
+            if (dot > alignment) {
+                alignment = dot;
+                facing = face;
+            }
+        }
+
+        if (facing == null) {
+            return;
+        }
+
+        Vec3d axis = new Vec3d(facing.getDirectionVec());
+        int count = 1 + random.nextInt(2);
+
+        for (int i = 0; i < count; i++) {
+            Vec3d origin = new Vec3d(pos.getX() + random.nextDouble(), pos.getY() + random.nextDouble(), pos.getZ() + random.nextDouble());
+            ParticleEngine.addEffect(world, new FXVacuumVortex(world, origin, target, axis));
         }
     }
 
