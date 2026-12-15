@@ -7,7 +7,7 @@
     "exposed": {
       "false": {
         "textures": {
-          "all": "thaumicaugmentation:blocks/stone_void"
+          "all": "outerlands:blocks/starfield_block_covered"
         }
       },
       "true": {
