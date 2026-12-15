@@ -10,6 +10,11 @@ tile.outerlands:eldritch_portal.name=The Outer Lands Portal
 tile.outerlands:outer_lands_starfield.name=The Outer Lands Starfield
 tile.outerlands:vacuum_block.name=The Outer Lands Vacuum Block
 
+# Chat
+chat.outerlands:eldritch_altar_error=Unable to establish a connection to The Outer Lands.
+chat.outerlands:eldritch_lock_error=Unable to locate the boss chamber.
+chat.outerlands:eldritch_lock_peaceful=The eldritch lock remains dormant.
+
 # Death Messages
 death.attack.outerlands_black_hole=%1$s experienced spaghettification.
 

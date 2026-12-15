@@ -12,7 +12,7 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 import thecodex6824.thaumicaugmentation.api.block.property.IEldritchLockType;
@@ -48,14 +48,13 @@ public class BlockOuterLandsLock extends BlockEldritchLock {
                 return true;
             }
 
-            // TODO: Translation support (I was lazy)
             if (world.getDifficulty() == EnumDifficulty.PEACEFUL) {
-                player.sendStatusMessage(new TextComponentString("The eldritch lock remains dormant."), true);
+                player.sendStatusMessage(new TextComponentTranslation("chat.outerlands:eldritch_lock_peaceful"), true);
                 return true;
             }
 
             if (!GenBossEncounter.canInitialize(world, pos)) {
-                player.sendStatusMessage(new TextComponentString("Unable to locate the boss chamber."), true);
+                player.sendStatusMessage(new TextComponentTranslation("chat.outerlands:eldritch_lock_error"), true);
                 return true;
             }
         }

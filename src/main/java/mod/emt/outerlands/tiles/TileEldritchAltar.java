@@ -15,7 +15,7 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.NotNull;
 import thaumcraft.api.casters.IInteractWithCaster;
@@ -77,7 +77,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         TileEldritchPortal portal = (TileEldritchPortal) tile;
         if (!world.isRemote) {
             if (!checkForMaze()) {
-                player.sendStatusMessage(new TextComponentString("Unable to establish a connection to the Outer Lands."), true);
+                player.sendStatusMessage(new TextComponentTranslation("chat.outerlands:eldritch_lock_error"), true);
                 return true;
             }
 

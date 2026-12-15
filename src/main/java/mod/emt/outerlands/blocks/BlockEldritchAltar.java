@@ -17,7 +17,7 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.NotNull;
@@ -113,8 +113,7 @@ public class BlockEldritchAltar extends Block {
         if (!world.isRemote) {
             // Ensures that a labyrinth exists before accepting an eye
             if (!altar.checkForMaze()) {
-                // TODO: Translation support (I was lazy)
-                player.sendStatusMessage(new TextComponentString("Unable to establish a connection to the Outer Lands."), true);
+                player.sendStatusMessage(new TextComponentTranslation("chat.outerlands:eldritch_altar_error"), true);
                 return true;
             }
 
