@@ -124,8 +124,7 @@ public class BlockEldritchAltar extends Block {
                 stack.shrink(1);
             }
 
-            // TODO: Unique sound
-            world.playSound(null, pos, SoundEvents.BLOCK_GLASS_PLACE, SoundCategory.BLOCKS, 0.5F, 1.2F);
+            world.playSound(null, pos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
 
         return true;
