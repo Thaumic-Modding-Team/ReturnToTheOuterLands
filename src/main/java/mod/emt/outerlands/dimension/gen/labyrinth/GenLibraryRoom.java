@@ -8,7 +8,6 @@ import thaumcraft.api.blocks.BlocksTC;
 
 import java.util.Random;
 
-// TODO: Make a non-decorative glyph block that always drops curios when broken
 public class GenLibraryRoom extends GenCommon {
     public static void generateRoom(World world, Random random, int cx, int cz, int y, Cell cell) {
         int x = cx * 16;
@@ -42,7 +41,7 @@ public class GenLibraryRoom extends GenCommon {
 
     private static void generateFormation(World world, int x, int y, int z, IBlockState slab, boolean inverted) {
         BlockPos pos = new BlockPos(x, y, z);
-        placeDecorativeBlock(world, pos, ANCIENT_GLYPHS);
+        placeDecorativeBlock(world, pos, KNOWLEDGE_GLYPHED_STONE);
         placeDecorativeBlock(world, inverted ? pos.down() : pos.up(), slab);
     }
 

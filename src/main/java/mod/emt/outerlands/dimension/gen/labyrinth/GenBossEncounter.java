@@ -245,12 +245,12 @@ public final class GenBossEncounter extends GenCommon {
 
                 // Floor
                 world.setBlockState(pillar, ANCIENT_RUNES, FLAGS);
-                world.setBlockState(pillar.up(), ANCIENT_GLYPHS, FLAGS);
+                world.setBlockState(pillar.up(), KNOWLEDGE_GLYPHED_STONE, FLAGS);
                 world.setBlockState(pillar.up(2), lowerSlab, FLAGS);
 
                 // Ceiling
                 world.setBlockState(pillar.up(8), ANCIENT_RUNES, FLAGS);
-                world.setBlockState(pillar.up(7), ANCIENT_GLYPHS, FLAGS);
+                world.setBlockState(pillar.up(7), KNOWLEDGE_GLYPHED_STONE, FLAGS);
                 world.setBlockState(pillar.up(6), upperSlab, FLAGS);
             }
         }

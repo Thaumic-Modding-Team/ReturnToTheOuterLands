@@ -2,6 +2,7 @@ itemGroup.ReturnToTheOuterLandsTab=Return to The Outer Lands
 
 # Blocks
 tile.outerlands:eldritch_altar.name=The Outer Lands Altar
+tile.outerlands:knowledge_glyphed_stone.name=Intricate Glyphed Stone of Knowledge
 tile.outerlands:outer_lands_lock.boss.name=The Outer Lands Boss Lock
 tile.outerlands:outer_lands_lock.labyrinth.name=The Outer Lands Labyrinth Lock
 tile.outerlands:outer_lands_lock.library.name=The Outer Lands Library Lock
@@ -20,3 +21,4 @@ death.attack.outerlands_black_hole=%1$s experienced spaghettification.
 
 # Items
 item.outerlands:eldritch_eye.name=Eldritch Eye
+item.outerlands:knowledge_fragment.name=Eldritch Knowledge Fragment

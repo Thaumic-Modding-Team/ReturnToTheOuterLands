@@ -16,6 +16,7 @@ import java.util.List;
 public class ModBlocksOL {
     public static Block ELDRITCH_ALTAR;
     public static Block ELDRITCH_PORTAL;
+    public static Block KNOWLEDGE_GLYPHED_STONE;
     public static Block OUTER_LANDS_LOCK;
     public static Block VACUUM_BLOCK;
     public static BlockStarfield STARFIELD;
@@ -23,6 +24,7 @@ public class ModBlocksOL {
     public static final List<Block> MOD_BLOCKS = new ArrayList<>();
 
     public static void initBlocks() {
+        MOD_BLOCKS.add(KNOWLEDGE_GLYPHED_STONE = new BlockKnowledgeGlyphedStone("knowledge_glyphed_stone"));
         MOD_BLOCKS.add(ELDRITCH_ALTAR = new BlockEldritchAltar("eldritch_altar"));
         MOD_BLOCKS.add(ELDRITCH_PORTAL = new BlockEldritchPortal("eldritch_portal"));
         MOD_BLOCKS.add(OUTER_LANDS_LOCK = new BlockOuterLandsLock("outer_lands_lock"));
