@@ -10,6 +10,7 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
@@ -39,6 +40,12 @@ public class BlockKnowledgeGlyphedStone extends Block {
         this.setResistance(10.0F);
         this.setSoundType(SoundType.STONE);
         this.setTickRandomly(true);
+    }
+
+    @Override
+    public int getExpDrop(@NotNull IBlockState state, net.minecraft.world.@NotNull IBlockAccess world, @NotNull BlockPos pos, int fortune) {
+        Random rand = world instanceof World ? ((World) world).rand : new Random();
+        return MathHelper.getInt(rand, 5, 10);
     }
 
     @Override
