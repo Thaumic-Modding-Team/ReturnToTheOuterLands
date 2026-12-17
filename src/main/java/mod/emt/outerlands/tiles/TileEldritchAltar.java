@@ -1,9 +1,16 @@
 package mod.emt.outerlands.tiles;
 
 import mod.emt.outerlands.dimension.gen.labyrinth.MazeHandler;
+import mod.emt.outerlands.entity.IRitualCleric;
+import mod.emt.outerlands.network.PacketHandler;
+import mod.emt.outerlands.network.packets.PacketFXCultistPortal;
 import mod.emt.outerlands.registry.ModSoundsOL;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
@@ -11,21 +18,71 @@ import net.minecraft.network.play.server.SPacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.ITickable;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.common.network.NetworkRegistry;
 import org.jetbrains.annotations.NotNull;
 import thaumcraft.api.casters.IInteractWithCaster;
-import thaumcraft.common.lib.SoundsTC;
+import thaumcraft.common.entities.monster.EntityEldritchGuardian;
+import thaumcraft.common.entities.monster.cult.EntityCultist;
+import thaumcraft.common.entities.monster.cult.EntityCultistCleric;
+import thaumcraft.common.entities.monster.cult.EntityCultistKnight;
+import thaumcraft.common.entities.monster.cult.EntityCultistPortalLesser;
+import thecodex6824.thaumicaugmentation.api.TASounds;
+import thecodex6824.thaumicaugmentation.api.augment.AugmentAPI;
+import thecodex6824.thaumicaugmentation.api.augment.CapabilityAugmentableItem;
+import thecodex6824.thaumicaugmentation.api.augment.IAugmentableItem;
+import thecodex6824.thaumicaugmentation.api.impetus.CapabilityImpetusStorage;
+import thecodex6824.thaumicaugmentation.api.impetus.IImpetusStorage;
+import thecodex6824.thaumicaugmentation.api.impetus.ImpetusAPI;
+import thecodex6824.thaumicaugmentation.common.entity.EntityTAEldritchGuardian;
+import thecodex6824.thaumicaugmentation.common.item.ItemRiftEnergyCasterAugment;
+import thecodex6824.thaumicaugmentation.common.network.PacketAugmentableItemSync;
+import thecodex6824.thaumicaugmentation.common.network.TANetwork;
 
 import javax.annotation.Nullable;
 
-// TODO: Remove debug prints when finalized (or add checks for dev environments)
-public class TileEldritchAltar extends TileEntity implements IInteractWithCaster {
-    private byte eyes = 0;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+
+public class TileEldritchAltar extends TileEntity implements IInteractWithCaster, ITickable {
+    public static final byte SPAWN_TYPE_CRIMSON = 0;
+    public static final byte SPAWN_TYPE_ELDRITCH = 1;
+
+    private static final int CULTIST_LIMIT = 8;
+    private static final int GUARDIAN_LIMIT = 8;
+    private static final int CRIMSON_SPAWN_INTERVAL = 60;
+    private static final int ELDRITCH_SPAWN_INTERVAL = 40;
+
+    private static final int PORTAL_CHARGE_DURATION = 120;
+    private static final int IMPETUS_COST = 30;
+    private static final int PORTAL_COUNT = 4;
+
+    private static final int[][] CLERIC_OFFSETS = {
+            {-2, -2},
+            {-2, 2},
+            {2, -2},
+            {2, 2}
+    };
+
+    private boolean spawner;
+    private boolean spawnedClerics;
+    private boolean ritualCompleted;
+
+    private byte spawnType = SPAWN_TYPE_CRIMSON;
+    private byte eyes;
+
+    private int counter;
+    private int portalChargeTicks;
+    private int clericRecruitmentCooldown;
 
     public byte getEyes() {
         return eyes;
@@ -38,6 +95,198 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
 
     public boolean hasAllEyes() {
         return eyes >= 4;
+    }
+
+    public boolean isSpawner() {
+        return spawner;
+    }
+
+    public void setSpawner(boolean spawner) {
+        this.spawner = spawner;
+        markDirty();
+    }
+
+    public byte getSpawnType() {
+        return spawnType;
+    }
+
+    public void setSpawnType(byte spawnType) {
+        this.spawnType = (byte) MathHelper.clamp(spawnType, 0, 1);
+        markDirty();
+    }
+
+    public boolean isPortalOpen() {
+        if (world == null) return false;
+        TileEntity tile = world.getTileEntity(pos.up());
+        return tile instanceof TileEldritchPortal && ((TileEldritchPortal) tile).isOpen();
+    }
+
+    public boolean isPortalCharging() {
+        return portalChargeTicks > 0;
+    }
+
+    public boolean isRitualCompleted() {
+        return ritualCompleted;
+    }
+
+    public boolean isCrimsonPhase() {
+        return spawnType == SPAWN_TYPE_CRIMSON && !ritualCompleted;
+    }
+
+    @Override
+    public void update() {
+        if (world == null || world.isRemote) {
+            return;
+        }
+
+        if (portalChargeTicks > 0) {
+            if (--portalChargeTicks == 0) {
+                finishPortalOpening();
+            }
+            markDirty();
+        }
+
+        if (!isSpawner() || world.getDifficulty() == EnumDifficulty.PEACEFUL) {
+            return;
+        }
+
+        if (isCrimsonPhase() && !spawnedClerics) {
+            spawnClerics();
+            return;
+        }
+
+        if (!world.isAnyPlayerWithinRangeAt(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 48.0D)) {
+            return;
+        }
+
+        boolean crimsonPhase = isCrimsonPhase();
+
+        if (!crimsonPhase && !isPortalOpen()) {
+            counter = 0;
+            return;
+        }
+
+        if (crimsonPhase && clericRecruitmentCooldown > 0) {
+            clericRecruitmentCooldown--;
+            if (clericRecruitmentCooldown % 20 == 0) {
+                markDirty();
+            }
+        }
+
+        int interval = crimsonPhase ? CRIMSON_SPAWN_INTERVAL : ELDRITCH_SPAWN_INTERVAL;
+
+        if (++counter < interval) {
+            return;
+        }
+
+        counter = 0;
+
+        if (crimsonPhase) {
+            updateCrimsonSpawner();
+        } else {
+            spawnGuardian();
+        }
+    }
+
+    @Override
+    public boolean onCasterRightClick(@NotNull World world, @NotNull ItemStack stack, @NotNull EntityPlayer player, @NotNull BlockPos pos, @NotNull EnumFacing facing, @NotNull EnumHand hand) {
+        if (!hasAllEyes()) {
+            return false;
+        }
+
+        TileEntity tile = world.getTileEntity(pos.up());
+        if (!(tile instanceof TileEldritchPortal)) {
+            return false;
+        }
+
+        ItemStack conductor = findImpetusConductor(stack);
+        if (conductor.isEmpty()) {
+            return false;
+        }
+
+        TileEldritchPortal portal = (TileEldritchPortal) tile;
+        if (world.isRemote) {
+            return true;
+        }
+
+        if (isPortalCharging()) {
+            return true;
+        }
+
+        if (portal.isOpen()) {
+            portal.setOpen(false);
+            counter = 0;
+            world.playSound(null, pos, ModSoundsOL.PORTAL_OPEN.getSoundEvent(), SoundCategory.BLOCKS, 1.0F, 0.7F);
+            return true;
+        }
+
+        IImpetusStorage storage = conductor.getCapability(CapabilityImpetusStorage.IMPETUS_STORAGE, null);
+        if (storage == null || !storage.canExtract() || storage.getEnergyStored() < IMPETUS_COST) {
+            player.sendStatusMessage(new TextComponentTranslation("chat.outerlands:insufficient_impetus"), true);
+            return true;
+        }
+
+        if (!checkForMaze()) {
+            player.sendStatusMessage(new TextComponentTranslation("chat.outerlands:eldritch_altar_error"), true);
+            return true;
+        }
+
+        if (!ImpetusAPI.tryExtractFully(storage, IMPETUS_COST)) {
+            player.sendStatusMessage(new TextComponentTranslation("chat.outerlands:insufficient_impetus"), true);
+            return true;
+        }
+
+        storage.onEnergyChanged();
+        player.inventory.markDirty();
+        syncCasterAugments(player, stack);
+        portalChargeTicks = PORTAL_CHARGE_DURATION;
+        world.playSound(null, pos.up(), TASounds.RIFT_ENERGY_ZAP, SoundCategory.BLOCKS, 1.0F, 1.0F);
+
+        for (int i = 0; i < 4; ++i) {
+            ImpetusAPI.createImpetusParticles(world, player.getPositionVector().add(0, player.height / 2.0D, 0), new Vec3d(pos.up()).add(0.5D, 0.5D, 0.5D));
+        }
+
+        sync();
+        return true;
+    }
+
+    private ItemStack findImpetusConductor(ItemStack caster) {
+        IAugmentableItem augmentable = caster.getCapability(CapabilityAugmentableItem.AUGMENTABLE_ITEM, null);
+
+        if (augmentable == null) {
+            return ItemStack.EMPTY;
+        }
+
+        for (ItemStack augment : augmentable.getAllAugments()) {
+            if (!augment.isEmpty() && augment.getItem() instanceof ItemRiftEnergyCasterAugment) {
+                return augment;
+            }
+        }
+
+        return ItemStack.EMPTY;
+    }
+
+    private void finishPortalOpening() {
+        if (world == null || world.isRemote || !hasAllEyes()) {
+            sync();
+            return;
+        }
+
+        TileEntity tile = world.getTileEntity(pos.up());
+        if (!(tile instanceof TileEldritchPortal) || ((TileEldritchPortal) tile).isOpen()) {
+            sync();
+            return;
+        }
+
+        ((TileEldritchPortal) tile).setOpen(true);
+        counter = 0;
+        world.playSound(null, pos, ModSoundsOL.PORTAL_OPEN.getSoundEvent(), SoundCategory.BLOCKS, 1.0F, 1.0F);
+
+        if (spawnType == SPAWN_TYPE_CRIMSON && !ritualCompleted) {
+            completeRitual();
+        }
+
+        sync();
     }
 
     public boolean checkForMaze() {
@@ -63,32 +312,402 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         return generated;
     }
 
-    @Override
-    public boolean onCasterRightClick(@NotNull World world, @NotNull ItemStack stack, @NotNull EntityPlayer player, @NotNull BlockPos pos, @NotNull EnumFacing facing, @NotNull EnumHand hand) {
-        if (!hasAllEyes()) {
-            return false;
+    public void completeRitual() {
+        if (world == null || world.isRemote || ritualCompleted || spawnType != SPAWN_TYPE_CRIMSON || !hasAllEyes()) {
+            return;
         }
 
         TileEntity tile = world.getTileEntity(pos.up());
-        if (!(tile instanceof TileEldritchPortal)) {
+        if (!(tile instanceof TileEldritchPortal) || !((TileEldritchPortal) tile).isOpen()) {
+            return;
+        }
+
+        ritualCompleted = true;
+        clericRecruitmentCooldown = 0;
+        counter = 0;
+        spawner = true;
+        markDirty();
+
+        if (world.getDifficulty() != EnumDifficulty.PEACEFUL) {
+            for (EntityPlayer player : world.playerEntities) {
+                if (player.getDistanceSq(pos) < 300.0D) {
+                    player.sendMessage(new TextComponentTranslation("chat.outerlands:altar_crimson"));
+                }
+            }
+            spawnLesserPortals();
+        }
+
+        sync();
+    }
+
+    private void updateCrimsonSpawner() {
+        boolean[] occupied = getOccupiedRitualPositions();
+
+        if (hasVacantRitualPosition(occupied) && clericRecruitmentCooldown <= 0) {
+            if (recruitCleric(occupied)) {
+                return;
+            }
+        }
+
+        spawnGuards();
+    }
+
+    private void spawnClerics() {
+        boolean[] occupied = getOccupiedRitualPositions();
+
+        for (int i = 0; i < CLERIC_OFFSETS.length; i++) {
+            if (occupied[i]) {
+                continue;
+            }
+
+            BlockPos target = getRitualPosition(i);
+
+            if (!hasSolidGround(target)) {
+                continue;
+            }
+
+            EntityCultistCleric cleric = new EntityCultistCleric(world);
+            cleric.setPosition(target.getX() + 0.5D, target.getY(), target.getZ() + 0.5D);
+
+            if (!canSpawnAt(cleric)) {
+                continue;
+            }
+
+            cleric.setHomePosAndDistance(pos, 8);
+            cleric.onInitialSpawn(world.getDifficultyForLocation(target), null);
+            ((IRitualCleric) cleric).outerlands$setRitualPosition(target);
+            cleric.enablePersistence();
+
+            if (world.spawnEntity(cleric)) {
+                cleric.setIsRitualist(true);
+                spawnCultistParticles(cleric);
+            }
+        }
+
+        spawnedClerics = true;
+        clericRecruitmentCooldown = 400;
+        markDirty();
+    }
+
+    private boolean recruitCleric(boolean[] occupied) {
+        for (int i = 0; i < CLERIC_OFFSETS.length; i++) {
+            if (occupied[i]) {
+                continue;
+            }
+
+            BlockPos ritualPos = getRitualPosition(i);
+
+            if (!hasSolidGround(ritualPos)) {
+                continue;
+            }
+
+            for (int attempt = 0; attempt < 8; attempt++) {
+                BlockPos spawnPos = getClericRecruitmentPosition();
+
+                if (!hasSolidGround(spawnPos)) {
+                    continue;
+                }
+
+                EntityCultistCleric cleric = new EntityCultistCleric(world);
+                cleric.setPosition(spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D);
+
+                if (!canSpawnAt(cleric)) {
+                    continue;
+                }
+
+                cleric.setHomePosAndDistance(pos, 8);
+                cleric.onInitialSpawn(world.getDifficultyForLocation(spawnPos), null);
+                ((IRitualCleric) cleric).outerlands$setRitualPosition(ritualPos);
+                cleric.setIsRitualist(false);
+
+                if (world.spawnEntity(cleric)) {
+                    spawnCultistParticles(cleric);
+                    clericRecruitmentCooldown = 400;
+                    markDirty();
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private BlockPos getRitualPosition(int index) {
+        return pos.add(CLERIC_OFFSETS[index][0], 0, CLERIC_OFFSETS[index][1]);
+    }
+
+    private boolean[] getOccupiedRitualPositions() {
+        boolean[] occupied = new boolean[CLERIC_OFFSETS.length];
+        AxisAlignedBB area = new AxisAlignedBB(pos).grow(48.0D, 32.0D, 48.0D);
+        List<EntityCultistCleric> clerics = world.getEntitiesWithinAABB(EntityCultistCleric.class, area);
+
+        for (EntityCultistCleric cleric : clerics) {
+            if (!cleric.isEntityAlive() || !cleric.hasHome() || !pos.equals(cleric.getHomePosition())) {
+                continue;
+            }
+
+            BlockPos ritualPos = ((IRitualCleric) cleric).outerlands$getRitualPosition();
+
+            if (ritualPos == null) {
+                continue;
+            }
+
+            for (int i = 0; i < CLERIC_OFFSETS.length; i++) {
+                if (getRitualPosition(i).equals(ritualPos)) {
+                    occupied[i] = true;
+                    break;
+                }
+            }
+        }
+
+        return occupied;
+    }
+
+    private boolean hasVacantRitualPosition(boolean[] occupied) {
+        for (boolean position : occupied) {
+            if (!position) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private BlockPos getClericRecruitmentPosition() {
+        double angle = world.rand.nextDouble() * Math.PI * 2.0D;
+        double distance = 5.0D + world.rand.nextDouble() * 3.0D;
+        int x = (int) Math.round(Math.cos(angle) * distance);
+        int z = (int) Math.round(Math.sin(angle) * distance);
+        int y = MathHelper.getInt(world.rand, -2, 2);
+        return pos.add(x, y, z);
+    }
+
+    private void spawnGuards() {
+        AxisAlignedBB area = new AxisAlignedBB(pos).grow(24.0D, 16.0D, 24.0D);
+
+        if (world.getEntitiesWithinAABB(EntityCultist.class, area, EntityCultist::isEntityAlive).size() >= CULTIST_LIMIT) {
+            return;
+        }
+
+        for (int attempt = 0; attempt < 4; attempt++) {
+            BlockPos target = getRandomSpawnPosition();
+
+            if (!hasSolidGround(target)) {
+                continue;
+            }
+
+            EntityCultist cultist;
+
+            if (world.rand.nextFloat() < 0.2F) {
+                cultist = new EntityCultistCleric(world);
+            } else {
+                cultist = new EntityCultistKnight(world);
+            }
+
+            cultist.setPosition(target.getX() + 0.5D, target.getY(), target.getZ() + 0.5D);
+
+            if (!canSpawnAt(cultist)) {
+                continue;
+            }
+
+            cultist.onInitialSpawn(world.getDifficultyForLocation(target), null);
+            cultist.setHomePosAndDistance(pos, 16);
+
+            if (cultist instanceof EntityCultistCleric) {
+                EntityCultistCleric cleric = (EntityCultistCleric) cultist;
+                cleric.setIsRitualist(false);
+                ((IRitualCleric) cleric).outerlands$setRitualPosition(null);
+            }
+
+            if (world.spawnEntity(cultist)) {
+                spawnCultistParticles(cultist);
+                return;
+            }
+        }
+    }
+
+    private void spawnLesserPortals() {
+        if (spawnType != SPAWN_TYPE_CRIMSON || !ritualCompleted) {
+            return;
+        }
+
+        List<BlockPos> spawnedPositions = new ArrayList<>();
+        double startingAngle = world.rand.nextDouble() * Math.PI * 2.0D;
+
+        for (int i = 0; i < PORTAL_COUNT; i++) {
+            double baseAngle = startingAngle + i * (Math.PI * 2.0D / PORTAL_COUNT);
+            BlockPos spawned = trySpawnLesserPortal(baseAngle, 5, 8, spawnedPositions, false);
+
+            if (spawned == null) {
+                spawned = trySpawnLesserPortal(baseAngle, 9, 16, spawnedPositions, false);
+            }
+
+            if (spawned == null) {
+                spawned = trySpawnLesserPortal(baseAngle, 5, 16, spawnedPositions, true);
+            }
+
+            if (spawned != null) {
+                spawnedPositions.add(spawned);
+            }
+        }
+    }
+
+    @Nullable
+    private BlockPos trySpawnLesserPortal(double baseAngle, int minDistance, int maxDistance, List<BlockPos> spawnedPositions, boolean unrestrictedAngle) {
+        EntityCultistPortalLesser portal = new EntityCultistPortalLesser(world);
+
+        for (int attempt = 0; attempt < 24; attempt++) {
+            double angle;
+
+            if (unrestrictedAngle) {
+                angle = world.rand.nextDouble() * Math.PI * 2.0D;
+            } else {
+                angle = baseAngle + Math.toRadians(MathHelper.getInt(world.rand, -40, 40));
+            }
+
+            int distance = MathHelper.getInt(world.rand, minDistance, maxDistance);
+            int x = (int) Math.round(Math.cos(angle) * distance);
+            int z = (int) Math.round(Math.sin(angle) * distance);
+            BlockPos column = pos.add(x, 0, z);
+
+            if (!world.isBlockLoaded(column)) {
+                continue;
+            }
+
+            for (int y = 4; y >= -6; y--) {
+                BlockPos target = column.add(0, y, 0);
+
+                if (!isValidLesserPortalPosition(target, spawnedPositions)) {
+                    continue;
+                }
+
+                portal.setLocationAndAngles(target.getX() + 0.5D, target.getY(), target.getZ() + 0.5D, world.rand.nextFloat() * 360.0F, 0.0F);
+
+                if (!canSpawnAt(portal)) {
+                    continue;
+                }
+
+                portal.onInitialSpawn(world.getDifficultyForLocation(target), null);
+
+                if (world.spawnEntity(portal)) {
+                    //spawnCultistParticles(portal);
+                    return target;
+                }
+
+                portal.setDead();
+                return null;
+            }
+        }
+
+        return null;
+    }
+
+    private boolean isValidLesserPortalPosition(BlockPos target, List<BlockPos> spawnedPositions) {
+        if (!hasSolidGround(target)) {
             return false;
         }
 
-        TileEldritchPortal portal = (TileEldritchPortal) tile;
-        if (!world.isRemote) {
-            if (!checkForMaze()) {
-                player.sendStatusMessage(new TextComponentTranslation("chat.outerlands:eldritch_lock_error"), true);
-                return true;
-            }
+        if (!world.isBlockLoaded(target.up()) || !world.isBlockLoaded(target.up(2))) {
+            return false;
+        }
 
-            if (!portal.isOpen()) {
-                portal.setOpen(true);
-                world.playSound(null, pos, ModSoundsOL.PORTAL_OPEN.getSoundEvent(), SoundCategory.BLOCKS, 1.0F, 1.0F);
-                world.playSound(null, pos.up(), SoundsTC.evilportal, SoundCategory.BLOCKS, 0.5F, 1.0F);
+        for (int y = 0; y <= 2; y++) {
+            BlockPos check = target.up(y);
+            IBlockState state = world.getBlockState(check);
+
+            if (state.getMaterial().isLiquid() || state.getMaterial().blocksMovement()) {
+                return false;
+            }
+        }
+
+        double minSpacingSq = 4.0D * 4.0D;
+
+        for (BlockPos previous : spawnedPositions) {
+            double dx = previous.getX() - target.getX();
+            double dz = previous.getZ() - target.getZ();
+
+            if (dx * dx + dz * dz < minSpacingSq) {
+                return false;
             }
         }
 
         return true;
+    }
+
+    private void spawnGuardian() {
+        AxisAlignedBB area = new AxisAlignedBB(pos).grow(24.0D, 16.0D, 24.0D);
+
+        if (world.getEntitiesWithinAABB(EntityEldritchGuardian.class, area, EntityEldritchGuardian::isEntityAlive).size() >= GUARDIAN_LIMIT) {
+            return;
+        }
+
+        BlockPos target = getRandomSpawnPosition();
+        if (!hasSolidGround(target)) {
+            return;
+        }
+
+        EntityEldritchGuardian guardian = new EntityTAEldritchGuardian(world);
+        guardian.setPosition(target.getX(), target.getY(), target.getZ());
+
+        if (!canSpawnAt(guardian) || !guardian.getCanSpawnHere()) {
+            return;
+        }
+
+        guardian.onInitialSpawn(world.getDifficultyForLocation(pos), null);
+        guardian.setHomePosAndDistance(pos, 16);
+
+        if (world.spawnEntity(guardian)) {
+            guardian.spawnExplosionParticle();
+        }
+    }
+
+    private BlockPos getRandomSpawnPosition() {
+        int x = MathHelper.getInt(world.rand, 4, 10) * MathHelper.getInt(world.rand, -1, 1);
+        int y = MathHelper.getInt(world.rand, 0, 3) * MathHelper.getInt(world.rand, -1, 1);
+        int z = MathHelper.getInt(world.rand, 4, 10) * MathHelper.getInt(world.rand, -1, 1);
+        return pos.add(x, y, z);
+    }
+
+    private boolean hasSolidGround(BlockPos target) {
+        return target.getY() > 0 && target.getY() < world.getHeight() && world.isBlockLoaded(target) && world.isBlockLoaded(target.down()) && world.getBlockState(target.down()).isSideSolid(world, target.down(), EnumFacing.UP);
+    }
+
+    private boolean canSpawnAt(EntityLiving entity) {
+        AxisAlignedBB bounds = entity.getEntityBoundingBox();
+        BlockPos min = new BlockPos(bounds.minX, bounds.minY, bounds.minZ);
+        BlockPos max = new BlockPos(bounds.maxX, bounds.maxY, bounds.maxZ);
+
+        if (!world.isAreaLoaded(min, max)) {
+            return false;
+        }
+
+        return world.checkNoEntityCollision(bounds) && world.getCollisionBoxes(entity, bounds).isEmpty() && !world.containsAnyLiquid(bounds);
+    }
+
+    private void spawnCultistParticles(EntityLivingBase cultist) {
+        PacketHandler.INSTANCE.sendToAllAround(new PacketFXCultistPortal(cultist.posX, cultist.posY, cultist.posZ, cultist.width, cultist.height),
+                new NetworkRegistry.TargetPoint(world.provider.getDimension(), cultist.posX, cultist.posY, cultist.posZ, 64.0D));
+    }
+
+    private void syncCasterAugments(EntityPlayer player, ItemStack caster) {
+        if (player.world.isRemote) return;
+        IAugmentableItem augmentable = caster.getCapability(CapabilityAugmentableItem.AUGMENTABLE_ITEM, null);
+        if (augmentable == null) return;
+        int totalIndex = 0;
+        for (Function<Entity, Iterable<ItemStack>> source : AugmentAPI.getAugmentableItemSources()) {
+            for (ItemStack current : source.apply(player)) {
+                if (current == caster) {
+                    PacketAugmentableItemSync packet = new PacketAugmentableItemSync(player.getEntityId(), totalIndex, augmentable.getSyncNBT());
+                    if (player instanceof EntityPlayerMP) {
+                        TANetwork.INSTANCE.sendTo(packet, (EntityPlayerMP) player);
+                    }
+                    TANetwork.INSTANCE.sendToAllTracking(packet, player);
+                    return;
+                }
+                ++totalIndex;
+            }
+        }
+        player.inventoryContainer.detectAndSendChanges();
     }
 
     private void sync() {
@@ -102,14 +721,43 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
     @Override
     public @NotNull NBTTagCompound writeToNBT(@NotNull NBTTagCompound compound) {
         super.writeToNBT(compound);
+        compound.setInteger("portalChargeTicks", portalChargeTicks);
         compound.setByte("eyes", eyes);
+        compound.setBoolean("spawnedClerics", spawnedClerics);
+        compound.setBoolean("spawner", spawner);
+        compound.setByte("spawntype", spawnType);
+        compound.setBoolean("ritualCompleted", ritualCompleted);
+        compound.setInteger("clericRecruitmentCooldown", clericRecruitmentCooldown);
         return compound;
     }
 
     @Override
     public void readFromNBT(@NotNull NBTTagCompound compound) {
         super.readFromNBT(compound);
+
+        portalChargeTicks = MathHelper.clamp(compound.getInteger("portalChargeTicks"), 0, PORTAL_CHARGE_DURATION);
         eyes = (byte) MathHelper.clamp(compound.getByte("eyes"), 0, 4);
+        spawnedClerics = compound.getBoolean("spawnedClerics");
+
+        if (!compound.hasKey("spawner") && compound.hasKey("spawnerType")) {
+            byte previousType = compound.getByte("spawnerType");
+            spawner = previousType == SPAWN_TYPE_CRIMSON || previousType == SPAWN_TYPE_ELDRITCH;
+            spawnType = previousType == SPAWN_TYPE_ELDRITCH ? SPAWN_TYPE_ELDRITCH : SPAWN_TYPE_CRIMSON;
+        } else {
+            spawner = compound.getBoolean("spawner");
+            spawnType = (byte) MathHelper.clamp(compound.getByte("spawntype"), 0, 1);
+        }
+
+        ritualCompleted = compound.getBoolean("ritualCompleted");
+        clericRecruitmentCooldown = MathHelper.clamp(compound.getInteger("clericRecruitmentCooldown"), 0, 400);
+
+        if (ritualCompleted) {
+            clericRecruitmentCooldown = 0;
+
+            if (spawnType == SPAWN_TYPE_CRIMSON) {
+                spawner = true;
+            }
+        }
     }
 
     @Override
@@ -126,6 +774,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
     @Override
     public void onDataPacket(@NotNull NetworkManager net, SPacketUpdateTileEntity packet) {
         readFromNBT(packet.getNbtCompound());
+
         if (world != null) {
             world.markBlockRangeForRenderUpdate(pos, pos);
         }

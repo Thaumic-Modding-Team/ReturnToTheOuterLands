@@ -3,6 +3,11 @@ package mod.emt.outerlands.world;
 import mod.emt.outerlands.dimension.gen.labyrinth.MazeHandler;
 import mod.emt.outerlands.registry.ModDimensionsOL;
 import mod.emt.outerlands.world.structure.WorldGenEldritchRing;
+import mod.emt.outerlands.world.structure.WorldGenEldritchTotem;
+import mod.emt.outerlands.world.structure.WorldGenHilltopStones;
+import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldType;
@@ -10,9 +15,19 @@ import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraftforge.fml.common.IWorldGenerator;
 
+import javax.annotation.Nullable;
+
 import java.util.Random;
 
 public class OuterLandsWorldGenerator implements IWorldGenerator {
+    private static final int ELDRITCH_RING_RARITY = 66;
+    private static final int ELDRITCH_TOTEM_RARITY = 300;
+    private static final int HILLTOP_STONES_RARITY = 250;
+
+    private final WorldGenEldritchRing eldritchRing = new WorldGenEldritchRing();
+    private final WorldGenHilltopStones hilltopStones = new WorldGenHilltopStones();
+    private final WorldGenEldritchTotem eldritchTotem = new WorldGenEldritchTotem();
+
     @Override
     public void generate(Random random, int chunkX, int chunkZ, World world, IChunkGenerator chunkGenerator, IChunkProvider chunkProvider) {
         if (world.isRemote) {
@@ -33,19 +48,79 @@ public class OuterLandsWorldGenerator implements IWorldGenerator {
     }
 
     private void generateSurface(World world, Random random, int chunkX, int chunkZ) {
-        if (world.getWorldType() == WorldType.FLAT || !world.getWorldInfo().isMapFeaturesEnabled() || random.nextInt(66) != 0) {
+        // Avoid spawning in the superflat world type
+        if (world.getWorldType() == WorldType.FLAT || !world.getWorldInfo().isMapFeaturesEnabled()) {
             return;
         }
 
-        int x = chunkX * 16 + random.nextInt(16);
-        int z = chunkZ * 16 + random.nextInt(16);
+        if (random.nextInt(ELDRITCH_RING_RARITY) == 0) {
+            BlockPos pos = getStructurePosition(world, random, chunkX, chunkZ, 3);
 
+            if (pos != null) {
+                WorldGenEldritchRing.GenerationResult result = eldritchRing.generateWithResult(world, random, pos);
+
+                if (result == WorldGenEldritchRing.GenerationResult.SUCCESS) {
+                    return;
+                }
+
+                // If the maze can't be created, change it into hilltop stones (wisp shrine) instead
+                if (result == WorldGenEldritchRing.GenerationResult.MAZE_UNAVAILABLE) {
+                    if (hilltopStones.generate(world, random, pos)) {
+                        return;
+                    }
+                }
+            }
+        }
+
+        if (random.nextInt(HILLTOP_STONES_RARITY) == 0) {
+            BlockPos pos = getStructurePosition(world, random, chunkX, chunkZ, 3);
+
+            if (pos != null && hilltopStones.generate(world, random, pos)) {
+                return;
+            }
+        }
+
+        if (random.nextInt(ELDRITCH_TOTEM_RARITY) == 0) {
+            BlockPos pos = getStructurePosition(world, random, chunkX, chunkZ, 1);
+
+            if (pos != null) {
+                eldritchTotem.generate(world, random, pos);
+            }
+        }
+    }
+
+    @Nullable
+    private BlockPos getStructurePosition(World world, Random random, int chunkX, int chunkZ, int margin) {
+        int range = 16 - margin * 2;
+        int x = chunkX * 16 + margin + random.nextInt(range);
+        int z = chunkZ * 16 + margin + random.nextInt(range);
+        return getSurface(world, x, z);
+    }
+
+    @Nullable
+    private BlockPos getSurface(World world, int x, int z) {
         BlockPos pos = world.getHeight(new BlockPos(x, 0, z)).down();
-        if (pos.getY() < 3 || pos.getY() + 7 >= world.getHeight()) {
-            return;
+
+        while (pos.getY() >= 3) {
+            IBlockState state = world.getBlockState(pos);
+            Block block = state.getBlock();
+
+            if (state.getMaterial().isLiquid() || block.isLeaves(state, world, pos) || block.isWood(world, pos) || block.hasTileEntity(state)) {
+                return null;
+            }
+
+            if (world.isAirBlock(pos) || block.isReplaceable(world, pos)) {
+                pos = pos.down();
+                continue;
+            }
+
+            if (state.isSideSolid(world, pos, EnumFacing.UP)) {
+                return pos;
+            }
+
+            return null;
         }
 
-        WorldGenEldritchRing ring = new WorldGenEldritchRing();
-        ring.generate(world, random, pos);
+        return null;
     }
 }

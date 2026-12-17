@@ -5,6 +5,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 
 public enum ModSoundsOL {
+    ENTITY_CULTIST_CLERIC_EMPOWERED("entity.cultist.cleric.empowered"),
     PORTAL_OPEN("portal.open");
 
     private final SoundEvent soundEvent;

@@ -2,7 +2,10 @@ itemGroup.ReturnToTheOuterLandsTab=Return to The Outer Lands
 
 # Blocks
 tile.outerlands:eldritch_altar.name=The Outer Lands Altar
+tile.outerlands:eldritch_totem_head.name=Eldritch Totem Head
+tile.outerlands:eldritch_totem_pole.name=Eldritch Totem Pole
 tile.outerlands:knowledge_glyphed_stone.name=Intricate Glyphed Stone of Knowledge
+tile.outerlands:obsidian_tile.name=Obsidian Tile
 tile.outerlands:outer_lands_lock.boss.name=The Outer Lands Boss Lock
 tile.outerlands:outer_lands_lock.labyrinth.name=The Outer Lands Labyrinth Lock
 tile.outerlands:outer_lands_lock.library.name=The Outer Lands Library Lock
@@ -12,9 +15,11 @@ tile.outerlands:outer_lands_starfield.name=The Outer Lands Starfield
 tile.outerlands:vacuum_block.name=The Outer Lands Vacuum Block
 
 # Chat
+chat.outerlands:altar_crimson=Though you have unwittingly completed their ritual, the Crimson Cult's work is far from over. Their forces converge upon the obelisk...
 chat.outerlands:eldritch_altar_error=Unable to establish a connection to The Outer Lands.
 chat.outerlands:eldritch_lock_error=Unable to locate the boss chamber.
 chat.outerlands:eldritch_lock_peaceful=The eldritch lock remains dormant.
+chat.outerlands:insufficient_impetus=The Impetus Conductor lacks sufficient energy to open the portal.
 
 # Death Messages
 death.attack.outerlands_black_hole=%1$s experienced spaghettification.
@@ -22,3 +27,9 @@ death.attack.outerlands_black_hole=%1$s experienced spaghettification.
 # Items
 item.outerlands:eldritch_eye.name=Eldritch Eye
 item.outerlands:knowledge_fragment.name=Eldritch Knowledge Fragment
+
+# Tooltips
+tooltip.outerlands:eldritch_totem_deity=Mah-Yl
+tooltip.outerlands:eldritch_totem_guardian=K'thos
+tooltip.outerlands:eldritch_totem_wisdom=Zor
+tooltip.outerlands:eldritch_totem_wrath=K'narth

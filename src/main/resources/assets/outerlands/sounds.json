@@ -1,4 +1,13 @@
 {
+  "entity.cultist.cleric.empowered": {
+    "sounds": [
+      "outerlands:entity/cultist/cleric/empowered1",
+      "outerlands:entity/cultist/cleric/empowered2",
+      "outerlands:entity/cultist/cleric/empowered3",
+      "outerlands:entity/cultist/cleric/empowered4",
+      "outerlands:entity/cultist/cleric/empowered5"
+    ]
+  },
   "portal.open": {
     "sounds": [
       "outerlands:portal/open"

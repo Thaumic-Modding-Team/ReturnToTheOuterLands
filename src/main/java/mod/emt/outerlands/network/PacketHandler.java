@@ -1,0 +1,15 @@
+package mod.emt.outerlands.network;
+
+import mod.emt.outerlands.OuterLands;
+import mod.emt.outerlands.network.packets.PacketFXCultistPortal;
+import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
+import net.minecraftforge.fml.relauncher.Side;
+
+public class PacketHandler {
+    public static final SimpleNetworkWrapper INSTANCE = new SimpleNetworkWrapper(OuterLands.MOD_ID);
+
+    public static void init() {
+        int id = 0;
+        INSTANCE.registerMessage(PacketFXCultistPortal.Handler.class, PacketFXCultistPortal.class, id++, Side.CLIENT);
+    }
+}

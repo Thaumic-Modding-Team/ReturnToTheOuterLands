@@ -27,12 +27,11 @@ import javax.annotation.Nullable;
 public class TileEldritchPortal extends TileEntity implements ITickable {
     private static final String RETURN_PORTAL_TAG = "OuterLandsReturnPortal";
     private static final String RETURN_POSITION_TAG = "Position";
-
     public static final int OPEN_DURATION = 30;
     private static final int SOUND_INTERVAL = 250;
-
     private boolean open = false;
     private int openTicks = 0;
+    private int prevOpenTicks = 0;
     private int ticks = 0;
 
     public boolean isOpen() {
@@ -49,7 +48,6 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
         }
 
         this.open = open;
-        this.openTicks = 0;
         sync();
     }
 
@@ -57,12 +55,12 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
         return openTicks;
     }
 
-    public float getOpenProgress(float partialTicks) {
-        if (!open) {
-            return 0.0F;
-        }
+    public int getPrevOpenTicks() {
+        return prevOpenTicks;
+    }
 
-        return MathHelper.clamp((openTicks + partialTicks) / OPEN_DURATION, 0.0F, 1.0F);
+    public float getOpenProgress(float partialTicks) {
+        return MathHelper.clamp((prevOpenTicks + (openTicks - prevOpenTicks) * partialTicks) / OPEN_DURATION, 0.0F, 1.0F);
     }
 
     @Override
@@ -77,23 +75,18 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
             setOpen(true);
         }
 
-        if (!open) {
-            return;
-        }
-
-        if (openTicks < OPEN_DURATION) {
+        prevOpenTicks = openTicks;
+        if (open && openTicks < OPEN_DURATION) {
             ++openTicks;
-
-            if (!world.isRemote) {
-                markDirty();
-
-                if (openTicks == OPEN_DURATION) {
-                    sync();
-                }
-            }
+        } else if (!open && openTicks > 0) {
+            --openTicks;
         }
 
-        if (world.isRemote && ticks % SOUND_INTERVAL == 0) {
+        if (!world.isRemote && prevOpenTicks != openTicks) {
+            markDirty();
+        }
+
+        if (open && world.isRemote && ticks % SOUND_INTERVAL == 0) {
             world.playSound(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, SoundsTC.evilportal, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
         }
     }
@@ -229,6 +222,7 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
         super.readFromNBT(compound);
         open = compound.getBoolean("open");
         openTicks = MathHelper.clamp(compound.getInteger("openTicks"), 0, OPEN_DURATION);
+        prevOpenTicks = openTicks;
     }
 
     @Override
@@ -244,7 +238,12 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
 
     @Override
     public void onDataPacket(@NotNull NetworkManager net, SPacketUpdateTileEntity packet) {
+        int currentTicks = openTicks;
+        int previousTicks = prevOpenTicks;
         readFromNBT(packet.getNbtCompound());
+        openTicks = currentTicks;
+        prevOpenTicks = previousTicks;
+
         if (world != null) {
             world.markBlockRangeForRenderUpdate(pos, pos);
         }
