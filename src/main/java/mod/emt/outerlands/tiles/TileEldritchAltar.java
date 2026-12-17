@@ -77,7 +77,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
     private boolean spawnedClerics;
     private boolean ritualCompleted;
 
-    private byte spawnType = SPAWN_TYPE_CRIMSON;
+    private byte spawnType = SPAWN_TYPE_ELDRITCH;
     private byte eyes;
 
     private int counter;
@@ -130,7 +130,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
     }
 
     public boolean isCrimsonPhase() {
-        return spawnType == SPAWN_TYPE_CRIMSON && !ritualCompleted;
+        return isSpawner() && spawnType == SPAWN_TYPE_CRIMSON && !ritualCompleted;
     }
 
     @Override
@@ -282,7 +282,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         counter = 0;
         world.playSound(null, pos, ModSoundsOL.PORTAL_OPEN.getSoundEvent(), SoundCategory.BLOCKS, 1.0F, 1.0F);
 
-        if (spawnType == SPAWN_TYPE_CRIMSON && !ritualCompleted) {
+        if (isCrimsonPhase()) {
             completeRitual();
         }
 
@@ -313,7 +313,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
     }
 
     public void completeRitual() {
-        if (world == null || world.isRemote || ritualCompleted || spawnType != SPAWN_TYPE_CRIMSON || !hasAllEyes()) {
+        if (world == null || world.isRemote || !isCrimsonPhase() || !hasAllEyes()) {
             return;
         }
 
@@ -527,7 +527,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
     }
 
     private void spawnLesserPortals() {
-        if (spawnType != SPAWN_TYPE_CRIMSON || !ritualCompleted) {
+        if (!isSpawner() || spawnType != SPAWN_TYPE_CRIMSON || !ritualCompleted) {
             return;
         }
 
@@ -742,10 +742,10 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         if (!compound.hasKey("spawner") && compound.hasKey("spawnerType")) {
             byte previousType = compound.getByte("spawnerType");
             spawner = previousType == SPAWN_TYPE_CRIMSON || previousType == SPAWN_TYPE_ELDRITCH;
-            spawnType = previousType == SPAWN_TYPE_ELDRITCH ? SPAWN_TYPE_ELDRITCH : SPAWN_TYPE_CRIMSON;
+            spawnType = previousType == SPAWN_TYPE_CRIMSON ? SPAWN_TYPE_CRIMSON : SPAWN_TYPE_ELDRITCH;
         } else {
             spawner = compound.getBoolean("spawner");
-            spawnType = (byte) MathHelper.clamp(compound.getByte("spawntype"), 0, 1);
+            spawnType = compound.hasKey("spawntype") ? (byte) MathHelper.clamp(compound.getByte("spawntype"), 0, 1) : SPAWN_TYPE_ELDRITCH;
         }
 
         ritualCompleted = compound.getBoolean("ritualCompleted");

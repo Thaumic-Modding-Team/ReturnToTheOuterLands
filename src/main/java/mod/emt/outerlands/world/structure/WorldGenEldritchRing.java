@@ -209,20 +209,19 @@ public class WorldGenEldritchRing extends WorldGenerator {
 
     protected void generateVariant(World world, Random random, BlockPos pos) {
         TileEntity tile = world.getTileEntity(pos.up());
-
         if (!(tile instanceof TileEldritchAltar)) {
             return;
         }
 
         TileEldritchAltar altar = (TileEldritchAltar) tile;
-        altar.setSpawner(true);
-
         if (random.nextInt(3) < 2) {
             altar.setSpawnType(TileEldritchAltar.SPAWN_TYPE_CRIMSON);
             generateCrimsonBanners(world, pos);
         } else {
             altar.setSpawnType(TileEldritchAltar.SPAWN_TYPE_ELDRITCH);
         }
+
+        altar.setSpawner(true);
     }
 
     protected void generateCrimsonBanners(World world, BlockPos pos) {
