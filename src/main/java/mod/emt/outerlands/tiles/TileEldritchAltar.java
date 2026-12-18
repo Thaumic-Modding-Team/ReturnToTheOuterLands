@@ -31,7 +31,6 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import org.jetbrains.annotations.NotNull;
 import thaumcraft.api.casters.IInteractWithCaster;
-import thaumcraft.common.entities.monster.EntityEldritchGuardian;
 import thaumcraft.common.entities.monster.cult.EntityCultist;
 import thaumcraft.common.entities.monster.cult.EntityCultistCleric;
 import thaumcraft.common.entities.monster.cult.EntityCultistKnight;
@@ -59,9 +58,9 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
     public static final byte SPAWN_TYPE_ELDRITCH = 1;
 
     private static final int CULTIST_LIMIT = 8;
-    private static final int GUARDIAN_LIMIT = 8;
+    private static final int GUARDIAN_LIMIT = 4;
     private static final int CRIMSON_SPAWN_INTERVAL = 60;
-    private static final int ELDRITCH_SPAWN_INTERVAL = 40;
+    private static final int ELDRITCH_SPAWN_INTERVAL = 600;
 
     private static final int PORTAL_CHARGE_DURATION = 120;
     private static final int IMPETUS_COST = 30;
@@ -642,7 +641,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
     private void spawnGuardian() {
         AxisAlignedBB area = new AxisAlignedBB(pos).grow(24.0D, 16.0D, 24.0D);
 
-        if (world.getEntitiesWithinAABB(EntityEldritchGuardian.class, area, EntityEldritchGuardian::isEntityAlive).size() >= GUARDIAN_LIMIT) {
+        if (world.getEntitiesWithinAABB(EntityTAEldritchGuardian.class, area, EntityTAEldritchGuardian::isEntityAlive).size() >= GUARDIAN_LIMIT) {
             return;
         }
 
@@ -651,7 +650,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
             return;
         }
 
-        EntityEldritchGuardian guardian = new EntityTAEldritchGuardian(world);
+        EntityTAEldritchGuardian guardian = new EntityTAEldritchGuardian(world);
         guardian.setPosition(target.getX(), target.getY(), target.getZ());
 
         if (!canSpawnAt(guardian) || !guardian.getCanSpawnHere()) {
