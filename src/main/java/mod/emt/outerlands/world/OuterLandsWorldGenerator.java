@@ -93,6 +93,14 @@ public class OuterLandsWorldGenerator implements IWorldGenerator {
         int range = 16 - margin * 2;
         int x = chunkX * 16 + margin + random.nextInt(range);
         int z = chunkZ * 16 + margin + random.nextInt(range);
+        BlockPos spawn = world.getSpawnPoint();
+        double dx = (double) x - spawn.getX();
+        double dz = (double) z - spawn.getZ();
+
+        if (dx * dx + dz * dz < 200 * 200) { // TODO: Min spawn distance config option
+            return null;
+        }
+
         return getSurface(world, x, z);
     }
 
