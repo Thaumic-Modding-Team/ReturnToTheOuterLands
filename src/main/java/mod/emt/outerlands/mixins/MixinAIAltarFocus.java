@@ -6,8 +6,10 @@ import net.minecraft.block.Block;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import thaumcraft.api.blocks.BlocksTC;
 import thaumcraft.common.entities.ai.misc.AIAltarFocus;
 import thaumcraft.common.entities.monster.cult.EntityCultistCleric;
@@ -20,12 +22,10 @@ public abstract class MixinAIAltarFocus {
     @Shadow
     private World world;
 
-    /**
-     * @author IcarussOne
-     * @reason Actually makes the ritual system work.
-     */
-    @Overwrite(remap = true)
-    public void updateTask() {
+    @Inject(method = "updateTask", at = @At("HEAD"), cancellable = true, remap = true)
+    private void outerlands$updateTask(CallbackInfo ci) {
+        ci.cancel();
+
         BlockPos home = entity.getHomePosition();
 
         if (home == null || home.equals(BlockPos.ORIGIN)) {
