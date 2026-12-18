@@ -214,7 +214,7 @@ public class WorldGenEldritchRing extends WorldGenerator {
         }
 
         TileEldritchAltar altar = (TileEldritchAltar) tile;
-        if (random.nextInt(3) < 2) {
+        if (random.nextInt(3) == 0) {
             altar.setSpawnType(TileEldritchAltar.SPAWN_TYPE_CRIMSON);
             generateCrimsonBanners(world, pos);
         } else {
