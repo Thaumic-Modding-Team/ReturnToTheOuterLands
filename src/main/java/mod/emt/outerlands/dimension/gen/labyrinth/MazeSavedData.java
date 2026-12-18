@@ -2,6 +2,7 @@ package mod.emt.outerlands.dimension.gen.labyrinth;
 
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.storage.MapStorage;
@@ -9,14 +10,15 @@ import net.minecraft.world.storage.WorldSavedData;
 import net.minecraftforge.common.util.Constants;
 import org.jetbrains.annotations.NotNull;
 
+import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
 public class MazeSavedData extends WorldSavedData {
     private static final String DATA_NAME = "outerlands_labyrinth";
     private final Map<CellLoc, Short> labyrinth = new HashMap<>();
-    private final Map<CellLoc, Byte> bossEncounters = new HashMap<>();
-    private final Map<CellLoc, Byte> bossAssignments = new HashMap<>();
+    private final Map<CellLoc, ResourceLocation> bossEncounters = new HashMap<>();
+    private final Map<CellLoc, ResourceLocation> bossAssignments = new HashMap<>();
     private int bossCount = 0;
 
     public MazeSavedData() {
@@ -55,11 +57,12 @@ public class MazeSavedData extends WorldSavedData {
     }
 
     // Boss Assignment Data
-    public byte getBossAssignment(CellLoc loc) {
-        return bossAssignments.getOrDefault(loc, (byte) -1);
+    @Nullable
+    public ResourceLocation getBossAssignment(CellLoc loc) {
+        return bossAssignments.get(loc);
     }
 
-    public void registerBossAssignments(Map<CellLoc, Byte> assignments) {
+    public void registerBossAssignments(Map<CellLoc, ResourceLocation> assignments) {
         bossAssignments.putAll(assignments);
         markDirty();
     }
@@ -73,13 +76,15 @@ public class MazeSavedData extends WorldSavedData {
         return bossEncounters.containsKey(loc);
     }
 
-    public byte getBossEncounter(CellLoc loc) {
-        return bossEncounters.getOrDefault(loc, (byte) -1);
+    @Nullable
+    public ResourceLocation getBossEncounter(CellLoc loc) {
+        return bossEncounters.get(loc);
     }
 
-    public void registerBossEncounter(CellLoc loc, byte type, int count) {
+    public void registerBossEncounter(CellLoc loc, ResourceLocation id, int count) {
         bossCount = count;
-        bossEncounters.put(loc, type);
+        bossEncounters.put(loc, id);
+        bossAssignments.put(loc, id);
         markDirty();
     }
 
@@ -109,25 +114,10 @@ public class MazeSavedData extends WorldSavedData {
 
         // Load Boss Encounters
         bossCount = nbt.getInteger("bossCount");
-        bossEncounters.clear();
-
-        NBTTagList encounters = nbt.getTagList("bossEncounters", Constants.NBT.TAG_COMPOUND);
-
-        for (int i = 0; i < encounters.tagCount(); ++i) {
-            NBTTagCompound entry = encounters.getCompoundTagAt(i);
-            CellLoc loc = new CellLoc(entry.getInteger("x"), entry.getInteger("z"));
-            bossEncounters.put(loc, entry.getByte("type"));
-        }
+        readBossData(nbt, "bossEncounters", bossEncounters);
 
         // Load Boss Assignments
-        bossAssignments.clear();
-
-        NBTTagList assignments = nbt.getTagList("bossAssignments", Constants.NBT.TAG_COMPOUND);
-        for (int i = 0; i < assignments.tagCount(); ++i) {
-            NBTTagCompound entry = assignments.getCompoundTagAt(i);
-            bossAssignments.put(new CellLoc(entry.getInteger("x"), entry.getInteger("z")), entry.getByte("type"));
-        }
-
+        readBossData(nbt, "bossAssignments", bossAssignments);
         bossAssignments.putAll(bossEncounters);
     }
 
@@ -155,29 +145,45 @@ public class MazeSavedData extends WorldSavedData {
 
         // Save Boss Encounters
         nbt.setInteger("bossCount", bossCount);
-        NBTTagList encounters = new NBTTagList();
-
-        for (Map.Entry<CellLoc, Byte> entry : bossEncounters.entrySet()) {
-            NBTTagCompound tag = new NBTTagCompound();
-            tag.setInteger("x", entry.getKey().x);
-            tag.setInteger("z", entry.getKey().z);
-            tag.setByte("type", entry.getValue());
-            encounters.appendTag(tag);
-        }
-
-        nbt.setTag("bossEncounters", encounters);
+        writeBossData(nbt, "bossEncounters", bossEncounters);
 
         // Save Boss Assignments
-        NBTTagList assignments = new NBTTagList();
-        for (Map.Entry<CellLoc, Byte> entry : bossAssignments.entrySet()) {
+        writeBossData(nbt, "bossAssignments", bossAssignments);
+        return nbt;
+    }
+
+    private static void readBossData(NBTTagCompound nbt, String key, Map<CellLoc, ResourceLocation> bosses) {
+        bosses.clear();
+        NBTTagList list = nbt.getTagList(key, Constants.NBT.TAG_COMPOUND);
+
+        for (int i = 0; i < list.tagCount(); ++i) {
+            NBTTagCompound entry = list.getCompoundTagAt(i);
+
+            if (!entry.hasKey("type", Constants.NBT.TAG_STRING)) {
+                continue;
+            }
+
+            String type = entry.getString("type");
+
+            if (type.isEmpty()) {
+                continue;
+            }
+
+            CellLoc loc = new CellLoc(entry.getInteger("x"), entry.getInteger("z"));
+            bosses.put(loc, new ResourceLocation(type));
+        }
+    }
+
+    private static void writeBossData(NBTTagCompound nbt, String key, Map<CellLoc, ResourceLocation> bosses) {
+        NBTTagList list = new NBTTagList();
+        for (Map.Entry<CellLoc, ResourceLocation> entry : bosses.entrySet()) {
             NBTTagCompound tag = new NBTTagCompound();
             tag.setInteger("x", entry.getKey().x);
             tag.setInteger("z", entry.getKey().z);
-            tag.setByte("type", entry.getValue());
-            assignments.appendTag(tag);
+            tag.setString("type", entry.getValue().toString());
+            list.appendTag(tag);
         }
 
-        nbt.setTag("bossAssignments", assignments);
-        return nbt;
+        nbt.setTag(key, list);
     }
 }

@@ -56,6 +56,7 @@ public class GenCommon {
     protected static final IBlockState ANCIENT_RUNES = TABlocks.STONE.getDefaultState().withProperty(ITAStoneType.STONE_TYPE, StoneType.ANCIENT_RUNES);
     protected static final IBlockState ANCIENT_STAIRS = TABlocks.STAIRS_ANCIENT.getDefaultState();
     protected static final IBlockState ANCIENT_STONE = BlocksTC.stoneAncient.getDefaultState();
+    protected static final IBlockState ANCIENT_TILE = BlocksTC.stoneAncientTile.getDefaultState();
     protected static final IBlockState CRUSTED_STONE = TABlocks.STONE.getDefaultState().withProperty(ITAStoneType.STONE_TYPE, StoneType.STONE_CRUSTED);
     protected static final IBlockState ELDRITCH_CAPSTONE = TABlocks.CAPSTONE.getDefaultState().withProperty(IObeliskType.OBELISK_TYPE, ObeliskType.ELDRITCH).withProperty(IAltarBlock.ALTAR, false);
     protected static final IBlockState ELDRITCH_TILE = BlocksTC.stoneEldritchTile.getDefaultState();
@@ -656,6 +657,7 @@ public class GenCommon {
                     || state.equals(ELDRITCH_TILE)
                     || state.equals(ANCIENT_DOORWAY)
                     || state.equals(ANCIENT_RUNES)
+                    || state.equals(ANCIENT_TILE)
                     || state.equals(ANCIENT_GLYPHS)
                     || state.equals(KNOWLEDGE_GLYPHED_STONE)
                     || state.equals(ANCIENT_LIGHT)

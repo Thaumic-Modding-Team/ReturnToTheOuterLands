@@ -1,5 +1,8 @@
-package mod.emt.outerlands.dimension.gen.labyrinth;
+package mod.emt.outerlands.dimension.gen.labyrinth.boss;
 
+import mod.emt.outerlands.dimension.gen.labyrinth.Cell;
+import mod.emt.outerlands.dimension.gen.labyrinth.Gen2x2;
+import mod.emt.outerlands.dimension.gen.labyrinth.GenCommon;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
@@ -8,7 +11,7 @@ import thecodex6824.thaumicaugmentation.common.tile.TileRiftBarrier;
 
 import java.util.Random;
 
-public class GenBossRoom extends GenCommon {
+public class GenBossChamber extends GenCommon {
     protected static final int[][] PAT_DOORWAY = {
             {0, 2, 2, 2, 2, 2, 0},
             {2, 2, 9, 9, 9, 2, 2},

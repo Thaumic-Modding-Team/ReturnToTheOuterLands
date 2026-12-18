@@ -132,15 +132,15 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
 
             destinationPortal = MazeHandler.prepareEntrance(destinationWorld, chunkX, chunkZ);
         } else {
-            destinationPortal = getReturnPortal(player, destinationWorld);
+            destinationPortal = getReturnPortal(player, destinationWorld, chunkX, chunkZ);
 
-            if (destinationPortal == null && !hasReturnPortal(player)) {
+            if (destinationPortal == null) {
                 destinationPortal = TeleporterOuterLands.findPortalInChunk(destinationWorld, chunkX, chunkZ);
             }
         }
 
         if (destinationPortal == null) {
-            System.out.println("[Outer Lands] Destination portal not found");
+            System.out.println("[Outer Lands] Destination portal not found in dimension " + destinationDimension + " at chunk " + chunkX + ", " + chunkZ);
             return false;
         }
 
@@ -161,6 +161,8 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
         if (entering) {
             saveReturnPortal(player, sourcePortal);
             // TODO: Complete Outer Lands entry research
+        } else {
+            player.getEntityData().removeTag(RETURN_PORTAL_TAG);
         }
 
         return true;
@@ -179,7 +181,7 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
     }
 
     @Nullable
-    private static BlockPos getReturnPortal(EntityPlayerMP player, WorldServer world) {
+    private static BlockPos getReturnPortal(EntityPlayerMP player, WorldServer world, int chunkX, int chunkZ) {
         if (!hasReturnPortal(player)) {
             return null;
         }
@@ -191,7 +193,12 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
         }
 
         BlockPos portal = BlockPos.fromLong(returnData.getLong(RETURN_POSITION_TAG));
-        world.getChunkProvider().provideChunk(portal.getX() >> 4, portal.getZ() >> 4);
+
+        if ((portal.getX() >> 4) != chunkX || (portal.getZ() >> 4) != chunkZ) {
+            return null;
+        }
+
+        world.getChunkProvider().provideChunk(chunkX, chunkZ);
         TileEntity tile = world.getTileEntity(portal);
 
         if (!(tile instanceof TileEldritchPortal) || tile.isInvalid()) {

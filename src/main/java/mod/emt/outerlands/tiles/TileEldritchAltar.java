@@ -25,6 +25,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
@@ -329,11 +330,15 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         markDirty();
 
         if (world.getDifficulty() != EnumDifficulty.PEACEFUL) {
+            TextComponentTranslation message = new TextComponentTranslation("chat.outerlands:altar_crimson");
+            message.getStyle().setColor(TextFormatting.RED);
+
             for (EntityPlayer player : world.playerEntities) {
                 if (player.getDistanceSq(pos) < 300.0D) {
-                    player.sendMessage(new TextComponentTranslation("chat.outerlands:altar_crimson"));
+                    player.sendMessage(message);
                 }
             }
+
             spawnLesserPortals();
         }
 

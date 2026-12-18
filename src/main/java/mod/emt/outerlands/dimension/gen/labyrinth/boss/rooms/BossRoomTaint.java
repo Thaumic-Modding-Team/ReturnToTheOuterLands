@@ -1,0 +1,100 @@
+package mod.emt.outerlands.dimension.gen.labyrinth.boss.rooms;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+import mod.emt.outerlands.dimension.gen.labyrinth.boss.BossRoomBase;
+import mod.emt.outerlands.dimension.gen.labyrinth.boss.BossRoomContext;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import thaumcraft.api.blocks.BlocksTC;
+import thaumcraft.common.entities.monster.boss.EntityTaintacleGiant;
+import thaumcraft.common.entities.monster.tainted.EntityTaintacle;
+import thaumcraft.common.lib.utils.BlockUtils;
+import thaumcraft.common.lib.utils.EntityUtils;
+
+public final class BossRoomTaint extends BossRoomBase {
+    @Override
+    public boolean generate(BossRoomContext context) {
+        World world = context.getWorld();
+        Random random = context.getRandom();
+        BlockPos center = context.getCenter();
+        IBlockState rock = BlocksTC.taintCrust.getDefaultState();
+        IBlockState soil = BlocksTC.taintSoil.getDefaultState();
+
+        int[][] offsets = {{0, 0}, {3, 3}, {-3, 3}, {3, -3}, {-3, -3}};
+        for (int a = -12; a <= 12; ++a) {
+            for (int b = -12; b <= 12; ++b) {
+                BlockPos base = center.add(b, 0, a);
+                boolean spawnArea = false;
+
+                for (int[] offset : offsets) {
+                    if (Math.abs(b - offset[0]) <= 1 && Math.abs(a - offset[1]) <= 1) {
+                        spawnArea = true;
+                        break;
+                    }
+                }
+
+                // ITS ALL TAINT!!!!
+                if (spawnArea || ((Math.abs(a) != 4 && Math.abs(b) != 4 || !random.nextBoolean())
+                        && (Math.abs(a) < 5 && Math.abs(b) < 5 || random.nextFloat() <= 0.33F)
+                        && (Math.abs(a) < 7 && Math.abs(b) < 7 || random.nextFloat() <= 0.25F))) {
+                    world.setBlockState(base.down(), soil, 2);
+                } else {
+                    world.setBlockState(base.down(), ANCIENT_ROCK, 2);
+                }
+
+                if (!spawnArea && random.nextFloat() < 0.15F && world.isAirBlock(base)) {
+                    world.setBlockState(base, rock, 2);
+                    if (random.nextFloat() < 0.20F && world.isAirBlock(base.up())) {
+                        world.setBlockState(base.up(), rock, 2);
+                    }
+                }
+
+                if (!spawnArea) {
+                    for (int c = 0; c < 9; ++c) {
+                        BlockPos p = base.up(c);
+
+                        if (world.isAirBlock(p) && BlockUtils.isAdjacentToSolidBlock(world, p) && random.nextInt(3) != 0) {
+                            world.setBlockState(p, BlocksTC.taintFibre.getDefaultState(), 2);
+                        }
+                    }
+                }
+            }
+        }
+
+        boolean pairA = random.nextBoolean();
+        boolean pairB = random.nextBoolean();
+        boolean[] giants = {true, pairA, !pairA, pairB, !pairB};
+        List<EntityTaintacle> spawned = new ArrayList<>();
+
+        for (int i = 0; i < offsets.length; ++i) {
+            BlockPos p = center.add(offsets[i][0], 0, offsets[i][1]);
+            EntityTaintacle boss = giants[i] ? new EntityTaintacleGiant(world) : new EntityTaintacle(world);
+            boss.setLocationAndAngles(p.getX() + 0.5D, p.getY(), p.getZ() + 0.5D, context.getEntranceYaw(), 0.0F);
+            boss.onInitialSpawn(world.getDifficultyForLocation(p), null);
+            boss.rotationYawHead = boss.rotationYaw;
+            boss.renderYawOffset = boss.rotationYaw;
+
+            if (!giants[i]) {
+                EntityUtils.makeChampion(boss, true);
+            }
+
+            boss.enablePersistence();
+
+            if (!world.spawnEntity(boss)) {
+                boss.setDead();
+                for (EntityTaintacle previous : spawned) {
+                    previous.setDead();
+                }
+                return false;
+            }
+
+            spawned.add(boss);
+        }
+
+        return true;
+    }
+}

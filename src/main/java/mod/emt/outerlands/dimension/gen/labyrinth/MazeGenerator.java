@@ -1,5 +1,7 @@
 package mod.emt.outerlands.dimension.gen.labyrinth;
 
+import mod.emt.outerlands.dimension.gen.labyrinth.boss.BossRoomRegistry;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -16,6 +18,11 @@ public class MazeGenerator {
 
     private static final int TEMP_FEATURE = 99;
 
+    public static final int MIN_BOSS_ROOMS = 1;
+    public static final int MAX_BOSS_ROOMS = 4;
+
+    private final int bossRoomCount;
+
     private final int width;
     private final int height;
     private final long seed;
@@ -23,8 +30,16 @@ public class MazeGenerator {
     public final int[][] grid;
 
     public MazeGenerator(int width, int height, long seed) {
+        this(width, height, seed, selectBossRoomCount(seed));
+    }
+
+    public MazeGenerator(int width, int height, long seed, int bossRoomCount) {
         if (width < 8 || height < 8) {
             throw new IllegalArgumentException("Maze dimensions must be at least 8x8");
+        }
+
+        if (bossRoomCount < MIN_BOSS_ROOMS || bossRoomCount > MAX_BOSS_ROOMS) {
+            throw new IllegalArgumentException("Boss room count must be between 1 and 4");
         }
 
         this.width = width;
@@ -32,6 +47,7 @@ public class MazeGenerator {
         this.seed = seed;
         this.rand = new Random(seed);
         this.grid = new int[height][width];
+        this.bossRoomCount = bossRoomCount;
     }
 
     public static int getOPP(int direction) {
@@ -84,7 +100,7 @@ public class MazeGenerator {
             Arrays.fill(row, 0);
         }
 
-        // Boss Chamber
+        // Boss Chambers
         List<Loc> bosses = reserveBossRooms();
 
         // Entrance Portal
@@ -117,8 +133,8 @@ public class MazeGenerator {
             clearTemporaryFeatures();
         }
 
-        // Key Room and Dead-End Rooms
-        if (!assignDeadEndRooms()) {
+        // Key Rooms and Dead-End Rooms
+        if (!assignDeadEndRooms(bosses)) {
             return false;
         }
 
@@ -128,7 +144,11 @@ public class MazeGenerator {
     }
 
     private List<Loc> reserveBossRooms() {
-        List<Loc> bosses = new ArrayList<>(Arrays.asList(new Loc(0, 0), new Loc(width - 2, 0), new Loc(0, height - 2), new Loc(width - 2, height - 2)));
+        List<Loc> corners = new ArrayList<>(Arrays.asList(new Loc(0, 0), new Loc(width - 2, 0), new Loc(0, height - 2), new Loc(width - 2, height - 2)));
+
+        Collections.shuffle(corners, rand);
+
+        List<Loc> bosses = new ArrayList<>(corners.subList(0, bossRoomCount));
         List<Integer> locks = Arrays.asList(0, 1, 2, 3);
         Collections.shuffle(locks, rand);
 
@@ -166,6 +186,17 @@ public class MazeGenerator {
                 }
             }
         }
+    }
+
+    public static int selectBossRoomCount(long seed) {
+        if (BossRoomRegistry.size() == 0) {
+            throw new IllegalStateException("No boss rooms have been registered");
+        }
+
+        int min = Math.max(MIN_BOSS_ROOMS, Math.min(MAX_BOSS_ROOMS, 4)); // TODO: Min boss room config
+        int max = Math.max(min, Math.min(MAX_BOSS_ROOMS, 4)); // TODO: Max boss room config
+
+        return min + new Random(seed ^ 0xB055L).nextInt(max - min + 1);
     }
 
     private boolean generatePassages(int px, int py, List<Integer> directions) {
@@ -372,25 +403,31 @@ public class MazeGenerator {
         }
     }
 
-    private boolean assignDeadEndRooms() {
+    private boolean assignDeadEndRooms(List<Loc> bosses) {
         List<Loc> deadEnds = new ArrayList<>();
 
         for (int y = 0; y < height; ++y) {
             for (int x = 0; x < width; ++x) {
                 Cell cell = new Cell((short) grid[y][x]);
                 int exits = (cell.north ? 1 : 0) + (cell.south ? 1 : 0) + (cell.east ? 1 : 0) + (cell.west ? 1 : 0);
+
                 if (exits == 1 && cell.feature == 0) {
                     deadEnds.add(new Loc(x, y));
                 }
             }
         }
 
-        if (deadEnds.size() < 4) {
+        if (deadEnds.size() < bosses.size()) {
             return false;
         }
 
         // Assign Keys Outside Boss Chambers
-        List<Integer> locks = Arrays.asList(0, 1, 2, 3);
+        List<Integer> locks = new ArrayList<>();
+
+        for (Loc boss : bosses) {
+            locks.add((grid[boss.y][boss.x] >>> 6) & 3);
+        }
+
         Collections.shuffle(locks, rand);
 
         for (int lock : locks) {
@@ -400,6 +437,7 @@ public class MazeGenerator {
         }
 
         int remaining = (int) Math.ceil(deadEnds.size() * 0.75F);
+
         for (int assigned = 0; assigned < remaining; ++assigned) {
             int index = rand.nextInt(deadEnds.size());
             Loc room = deadEnds.remove(index);
@@ -476,6 +514,10 @@ public class MazeGenerator {
     }
 
     private boolean validateLayout(int px, int py, List<Loc> bosses, List<Integer> directions) {
+        if (bosses.size() != bossRoomCount) {
+            return false;
+        }
+
         boolean[][] visited = new boolean[height][width];
         List<Loc> queue = new ArrayList<>();
         queue.add(new Loc(px, py));
@@ -485,18 +527,35 @@ public class MazeGenerator {
         for (int i = 0; i < queue.size(); ++i) {
             Loc loc = queue.get(i);
             int value = grid[loc.y][loc.x];
+
             if (getFeature(loc.x, loc.y) == 6) {
                 int bit = 1 << ((value >>> 6) & 3);
-                if ((keys & bit) != 0) return false;
+
+                if ((keys & bit) != 0) {
+                    return false;
+                }
+
                 keys |= bit;
             }
 
             for (int dir : directions) {
-                if ((value & dir) == 0) continue;
-                int nx = loc.x + getDX(dir), ny = loc.y + getDY(dir);
-                if (nx < 0 || nx >= width || ny < 0 || ny >= height || (grid[ny][nx] & getOPP(dir)) == 0) return false;
+                if ((value & dir) == 0) {
+                    continue;
+                }
+
+                int nx = loc.x + getDX(dir);
+                int ny = loc.y + getDY(dir);
+
+                if (nx < 0 || nx >= width || ny < 0 || ny >= height || (grid[ny][nx] & getOPP(dir)) == 0) {
+                    return false;
+                }
+
                 int feature = getFeature(nx, ny);
-                if (feature >= 2 && feature <= 5) continue;
+
+                if (feature >= 2 && feature <= 5) {
+                    continue;
+                }
+
                 if (!visited[ny][nx]) {
                     visited[ny][nx] = true;
                     queue.add(new Loc(nx, ny));
@@ -504,31 +563,47 @@ public class MazeGenerator {
             }
         }
 
-        if (keys != 15) return false;
         int locks = 0;
+
         for (Loc boss : bosses) {
             int lock = (grid[boss.y][boss.x] >>> 6) & 3;
-            if ((locks & (1 << lock)) != 0) return false;
+
+            if ((locks & (1 << lock)) != 0) {
+                return false;
+            }
+
             locks |= 1 << lock;
             int exits = 0;
+
             for (int y = boss.y; y < boss.y + 2; ++y) {
                 for (int x = boss.x; x < boss.x + 2; ++x) {
-                    if (getFeature(x, y) != 2 + x - boss.x + 2 * (y - boss.y) || ((grid[y][x] >>> 6) & 3) != lock)
+                    if (getFeature(x, y) != 2 + x - boss.x + 2 * (y - boss.y) || ((grid[y][x] >>> 6) & 3) != lock) {
                         return false;
+                    }
+
                     for (int dir : directions) {
-                        if ((grid[y][x] & dir) == 0) continue;
-                        int nx = x + getDX(dir), ny = y + getDY(dir);
-                        if (nx < 0 || nx >= width || ny < 0 || ny >= height || !visited[ny][nx] || (grid[ny][nx] & getOPP(dir)) == 0)
+                        if ((grid[y][x] & dir) == 0) {
+                            continue;
+                        }
+
+                        int nx = x + getDX(dir);
+                        int ny = y + getDY(dir);
+
+                        if (nx < 0 || nx >= width || ny < 0 || ny >= height || !visited[ny][nx] || (grid[ny][nx] & getOPP(dir)) == 0) {
                             return false;
+                        }
+
                         ++exits;
                     }
                 }
             }
 
-            if (exits != 1) return false;
+            if (exits != 1) {
+                return false;
+            }
         }
 
-        return locks == 15;
+        return keys == locks;
     }
 
     private void connectCells(int x, int y, int nx, int ny, int direction) {

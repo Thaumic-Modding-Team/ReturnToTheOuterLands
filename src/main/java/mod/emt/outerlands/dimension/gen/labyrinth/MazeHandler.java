@@ -1,7 +1,10 @@
 package mod.emt.outerlands.dimension.gen.labyrinth;
 
+import mod.emt.outerlands.dimension.gen.labyrinth.boss.BossRoomRegistry;
+import mod.emt.outerlands.dimension.gen.labyrinth.boss.GenBossChamber;
 import mod.emt.outerlands.registry.ModDimensionsOL;
 import mod.emt.outerlands.tiles.TileEldritchPortal;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
@@ -13,7 +16,8 @@ import java.util.*;
 public final class MazeHandler {
     public static final int ROOM_Y = 50;
 
-    private MazeHandler() {}
+    private MazeHandler() {
+    }
 
     public static void putToHashMap(World world, CellLoc key, Cell cell) {
         putToHashMapRaw(world, key, cell.pack());
@@ -92,6 +96,11 @@ public final class MazeHandler {
             return false;
         }
 
+        if (BossRoomRegistry.size() == 0) {
+            System.out.println("[Outer Lands] No boss rooms have been registered");
+            return false;
+        }
+
         MazeThread task = new MazeThread(chunkX, chunkZ, w, h, seed);
         task.run();
         Map<CellLoc, Short> blueprint = task.getBlueprint();
@@ -137,7 +146,7 @@ public final class MazeHandler {
             }
         }
 
-        Map<CellLoc, Byte> assignments = assignBosses(data, blueprint, new Random(world.getSeed() ^ ((long) chunkX << 32) ^ (chunkZ & 0xffffffffL) ^ 0x51B055L));
+        Map<CellLoc, ResourceLocation> assignments = assignBosses(data, blueprint, new Random(world.getSeed() ^ ((long) chunkX << 32) ^ (chunkZ & 0xffffffffL) ^ 0x51B055L));
         if (assignments == null) {
             return false;
         }
@@ -151,7 +160,7 @@ public final class MazeHandler {
     }
 
     @Nullable
-    private static Map<CellLoc, Byte> assignBosses(MazeSavedData data, Map<CellLoc, Short> cells, Random random) {
+    private static Map<CellLoc, ResourceLocation> assignBosses(MazeSavedData data, Map<CellLoc, Short> cells, Random random) {
         List<CellLoc> rooms = new ArrayList<>();
 
         for (Map.Entry<CellLoc, Short> entry : cells.entrySet()) {
@@ -161,27 +170,31 @@ public final class MazeHandler {
         }
 
         rooms.sort(Comparator.comparingInt((CellLoc c) -> c.x).thenComparingInt(c -> c.z));
-        List<Byte> pool = GenBossEncounter.createBossPool();
-        Map<CellLoc, Byte> result = new HashMap<>();
+        List<ResourceLocation> pool = BossRoomRegistry.createBossPool();
+        Map<CellLoc, ResourceLocation> result = new HashMap<>();
 
         for (CellLoc room : rooms) {
-            byte assigned = data.getBossAssignment(room);
+            ResourceLocation assigned = data.getBossAssignment(room);
 
-            if (assigned != -1) {
-                if (!pool.remove(Byte.valueOf(assigned))) {
-                    return null;
-                }
-
+            if (assigned != null) {
+                pool.remove(assigned);
                 result.put(room, assigned);
             }
         }
 
         Collections.shuffle(pool, random);
 
+        // Prioritize unused bosses, duplicates are only allowed if there are not enough unique bosses registered but there are more boss rooms
         for (CellLoc room : rooms) {
             if (!result.containsKey(room)) {
                 if (pool.isEmpty()) {
-                    return null;
+                    pool.addAll(BossRoomRegistry.createBossPool());
+
+                    if (pool.isEmpty()) {
+                        return null;
+                    }
+
+                    Collections.shuffle(pool, random);
                 }
 
                 result.put(room, pool.remove(pool.size() - 1));
@@ -192,11 +205,12 @@ public final class MazeHandler {
     }
 
     // Upgrade an existing connected labyrinth without rerolling saved bosses
-    public static byte resolveBossAssignment(World world, CellLoc room) {
+    @Nullable
+    public static ResourceLocation resolveBossAssignment(World world, CellLoc room) {
         MazeSavedData data = MazeSavedData.get(world);
-        byte existing = data.getBossAssignment(room);
+        ResourceLocation existing = data.getBossAssignment(room);
 
-        if (existing != -1) {
+        if (existing != null) {
             return existing;
         }
 
@@ -206,9 +220,17 @@ public final class MazeHandler {
 
         while (!pending.isEmpty()) {
             CellLoc loc = pending.removeFirst();
-            if (component.containsKey(loc)) continue;
+
+            if (component.containsKey(loc)) {
+                continue;
+            }
+
             Short packed = data.getLabyrinth().get(loc);
-            if (packed == null || packed <= 0) continue;
+
+            if (packed == null || packed <= 0) {
+                continue;
+            }
+
             component.put(loc, packed);
             Cell cell = new Cell(packed);
 
@@ -229,9 +251,10 @@ public final class MazeHandler {
             }
         }
 
-        Map<CellLoc, Byte> assignments = assignBosses(data, component, world.rand);
+        Map<CellLoc, ResourceLocation> assignments = assignBosses(data, component, world.rand);
+
         if (assignments == null) {
-            return -1;
+            return null;
         }
 
         data.registerBossAssignments(assignments);
@@ -329,7 +352,7 @@ public final class MazeHandler {
                 case 3:
                 case 4:
                 case 5:
-                    GenBossRoom.generateRoom(world, random, cx, cz, ROOM_Y, cell);
+                    GenBossChamber.generateRoom(world, random, cx, cz, ROOM_Y, cell);
                     break;
                 case 6:
                     GenKeyRoom.generateRoom(world, random, cx, cz, ROOM_Y, cell);

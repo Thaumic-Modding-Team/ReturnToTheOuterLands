@@ -1,7 +1,7 @@
 package mod.emt.outerlands.blocks;
 
 import mod.emt.outerlands.OuterLands;
-import mod.emt.outerlands.dimension.gen.labyrinth.GenBossEncounter;
+import mod.emt.outerlands.dimension.gen.labyrinth.boss.BossEncounterManager;
 import mod.emt.outerlands.tiles.TileOuterLandsLock;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.creativetab.CreativeTabs;
@@ -17,6 +17,7 @@ import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 import thecodex6824.thaumicaugmentation.api.block.property.IEldritchLockType;
 import thecodex6824.thaumicaugmentation.common.block.BlockEldritchLock;
+
 import javax.annotation.Nullable;
 import java.util.Objects;
 
@@ -53,7 +54,7 @@ public class BlockOuterLandsLock extends BlockEldritchLock {
                 return true;
             }
 
-            if (!GenBossEncounter.canInitialize(world, pos)) {
+            if (!BossEncounterManager.canInitialize(world, pos)) {
                 player.sendStatusMessage(new TextComponentTranslation("chat.outerlands:eldritch_lock_error"), true);
                 return true;
             }

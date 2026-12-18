@@ -6,6 +6,7 @@ import mod.emt.outerlands.registry.ModBlocksOL;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.monster.IMob;
+import net.minecraft.init.Blocks;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -63,23 +64,13 @@ public class SpawnRestrictionsEvent {
     }
 
     private static boolean isNonSpawnableStone(IBlockState state) {
-        if (state.getBlock() == ModBlocksOL.STARFIELD || state.getBlock() == BlocksTC.stoneEldritchTile || state.getBlock() == BlocksTC.stoneAncientDoorway) {
+        if (state.getBlock() == Blocks.BEDROCK || state.getBlock() == ModBlocksOL.STARFIELD || state.getBlock() == BlocksTC.stoneEldritchTile || state.getBlock() == BlocksTC.stoneAncientDoorway) {
             return true;
         }
 
         if (state.getBlock() == TABlocks.STONE) {
             StoneType type = state.getValue(ITAStoneType.STONE_TYPE);
-
-            switch (type) {
-                case STONE_VOID:
-                case ANCIENT_COBBLESTONE:
-                case ANCIENT_GLYPHS:
-                case ANCIENT_PILLAR:
-                case ANCIENT_LIGHT:
-                    return true;
-                default:
-                    return false;
-            }
+            return type == StoneType.STONE_VOID;
         }
 
         return false;

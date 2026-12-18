@@ -1,6 +1,7 @@
 package mod.emt.outerlands.proxy;
 
 import mod.emt.outerlands.network.PacketHandler;
+import mod.emt.outerlands.registry.ModBossRoomsOL;
 import mod.emt.outerlands.registry.ModDimensionsOL;
 import mod.emt.outerlands.world.OuterLandsWorldGenerator;
 import net.minecraft.util.math.BlockPos;
@@ -14,6 +15,7 @@ public class CommonProxy {
     }
 
     public void init() {
+        ModBossRoomsOL.registerBossRooms();
         GameRegistry.registerWorldGenerator(new OuterLandsWorldGenerator(), 0);
     }
 

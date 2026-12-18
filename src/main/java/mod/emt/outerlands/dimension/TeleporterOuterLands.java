@@ -39,11 +39,6 @@ public class TeleporterOuterLands implements ITeleporter {
                 continue;
             }
 
-            TileEldritchPortal eldritchPortal = (TileEldritchPortal) tile;
-            if (!eldritchPortal.isOpen()) {
-                continue;
-            }
-
             if (portal != null) {
                 return null;
             }

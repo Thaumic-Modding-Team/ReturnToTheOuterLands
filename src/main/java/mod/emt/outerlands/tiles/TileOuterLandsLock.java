@@ -1,6 +1,6 @@
 package mod.emt.outerlands.tiles;
 
-import mod.emt.outerlands.dimension.gen.labyrinth.GenBossEncounter;
+import mod.emt.outerlands.dimension.gen.labyrinth.boss.BossEncounterManager;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
@@ -29,7 +29,7 @@ public class TileOuterLandsLock extends TileEldritchLock {
         }
 
         if (!world.isRemote && openTicks == 1) {
-            if (!GenBossEncounter.initialize(world, pos)) {
+            if (!BossEncounterManager.initialize(world, pos)) {
                 return;
             }
         }

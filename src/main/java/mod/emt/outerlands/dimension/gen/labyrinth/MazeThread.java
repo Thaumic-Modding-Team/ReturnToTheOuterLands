@@ -31,13 +31,14 @@ public class MazeThread implements Runnable {
     @Override
     public void run() {
         blueprint = null;
+        int bossRoomCount = MazeGenerator.selectBossRoomCount(seed);
 
         for (int attempt = 0; attempt < MAX_ATTEMPTS; ++attempt) {
             if (Thread.currentThread().isInterrupted()) {
                 return;
             }
 
-            MazeGenerator generator = new MazeGenerator(w, h, seed + attempt);
+            MazeGenerator generator = new MazeGenerator(w, h, seed + attempt, bossRoomCount);
 
             if (generator.generate()) {
                 blueprint = createBlueprint(generator);
