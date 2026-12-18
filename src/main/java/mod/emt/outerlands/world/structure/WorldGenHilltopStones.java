@@ -1,6 +1,7 @@
 package mod.emt.outerlands.world.structure;
 
 import mod.emt.outerlands.registry.ModBlocksOL;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockVine;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
@@ -39,7 +40,11 @@ public class WorldGenHilltopStones extends WorldGenerator {
             {-2, -2},
             {-2, 2},
             {2, -2},
-            {2, 2}
+            {2, 2},
+            {-3, 0},
+            {3, 0},
+            {0, -3},
+            {0, 3}
     };
 
     @Override
@@ -48,7 +53,7 @@ public class WorldGenHilltopStones extends WorldGenerator {
             return false;
         }
 
-        if (pos.getY() < 60 || pos.getY() > 120 || pos.getY() + MAX_HEIGHT >= world.getHeight()) {
+        if (pos.getY() < DEPTH || pos.getY() + MAX_HEIGHT >= world.getHeight()) {
             return false;
         }
 
@@ -64,29 +69,53 @@ public class WorldGenHilltopStones extends WorldGenerator {
 
     protected boolean isValidSpawnArea(World world, BlockPos pos) {
         for (int[] offset : GROUND_CHECK_OFFSETS) {
-            BlockPos target = pos.add(offset[0], 0, offset[1]);
-
-            if (!WorldGenEldritchTotem.isValidGround(world, target)) {
+            if (!locationIsValidSpawn(world, pos.add(offset[0], 0, offset[1]))) {
                 return false;
             }
         }
 
+        return hasValidClearance(world, pos);
+    }
+
+    protected boolean locationIsValidSpawn(World world, BlockPos pos) {
+        int distanceToAir = 0;
+
+        while (!world.isAirBlock(pos.up(distanceToAir))) {
+            if (++distanceToAir > 2) {
+                return false;
+            }
+        }
+
+        BlockPos groundPos = pos.up(distanceToAir - 1);
+        IBlockState ground = world.getBlockState(groundPos);
+        return isValidGround(world, groundPos) || (ground.getBlock().isReplaceable(world, groundPos) && isValidGround(world, groundPos.down()));
+    }
+
+    protected boolean isValidGround(World world, BlockPos pos) {
+        IBlockState state = world.getBlockState(pos);
+        Block block = state.getBlock();
+        return !WorldGenEldritchTotem.isProtectedBlock(world, pos) && !block.isReplaceable(world, pos) && state.isSideSolid(world, pos, EnumFacing.UP);
+    }
+
+    protected boolean hasValidClearance(World world, BlockPos pos) {
         for (int x = -RADIUS; x <= RADIUS; x++) {
             for (int z = -RADIUS; z <= RADIUS; z++) {
-                BlockPos floor = pos.add(x, 0, z);
+                for (int y = -DEPTH; y <= MAX_HEIGHT; y++) {
+                    BlockPos target = pos.add(x, y, z);
 
-                if (WorldGenEldritchTotem.isProtectedBlock(world, floor)) {
-                    return false;
-                }
+                    if (y <= 0) {
+                        if (x * x + y * y + z * z < 15 && WorldGenEldritchTotem.isProtectedBlock(world, target)) {
+                            return false;
+                        }
 
-                for (int y = 1; y <= MAX_HEIGHT; y++) {
-                    if (!WorldGenEldritchTotem.isReplaceableSpace(world, floor.up(y))) {
-                        return false;
+                        continue;
                     }
-                }
 
-                for (int y = 1; y <= DEPTH; y++) {
-                    if (WorldGenEldritchTotem.isProtectedBlock(world, floor.down(y))) {
+                    if (y == 1 && isValidGround(world, target)) {
+                        continue;
+                    }
+
+                    if (!WorldGenEldritchTotem.isReplaceableSpace(world, target)) {
                         return false;
                     }
                 }

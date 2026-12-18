@@ -10,7 +10,6 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldType;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraftforge.fml.common.IWorldGenerator;
@@ -55,19 +54,8 @@ public class OuterLandsWorldGenerator implements IWorldGenerator {
         if (random.nextInt(ELDRITCH_RING_RARITY) == 0) {
             BlockPos pos = getStructurePosition(world, random, chunkX, chunkZ, 3);
 
-            if (pos != null) {
-                WorldGenEldritchRing.GenerationResult result = eldritchRing.generateWithResult(world, random, pos);
-
-                if (result == WorldGenEldritchRing.GenerationResult.SUCCESS) {
-                    return;
-                }
-
-                // If the maze can't be created, change it into hilltop stones (wisp shrine) instead
-                if (result == WorldGenEldritchRing.GenerationResult.MAZE_UNAVAILABLE) {
-                    if (hilltopStones.generate(world, random, pos)) {
-                        return;
-                    }
-                }
+            if (pos != null && eldritchRing.generate(world, random, pos)) {
+                return;
             }
         }
 
@@ -101,7 +89,13 @@ public class OuterLandsWorldGenerator implements IWorldGenerator {
             return null;
         }
 
-        return getSurface(world, x, z);
+        BlockPos pos = getSurface(world, x, z);
+
+        if (pos == null || hasNearbyLiquid(world, pos, margin)) {
+            return null;
+        }
+
+        return pos;
     }
 
     @Nullable
@@ -129,5 +123,19 @@ public class OuterLandsWorldGenerator implements IWorldGenerator {
         }
 
         return null;
+    }
+
+    private boolean hasNearbyLiquid(World world, BlockPos pos, int radius) {
+        for (int x = -radius; x <= radius; x++) {
+            for (int z = -radius; z <= radius; z++) {
+                for (int y = -1; y <= 1; y++) {
+                    if (world.getBlockState(pos.add(x, y, z)).getMaterial().isLiquid()) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 }

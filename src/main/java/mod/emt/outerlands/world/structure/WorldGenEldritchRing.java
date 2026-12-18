@@ -123,26 +123,28 @@ public class WorldGenEldritchRing extends WorldGenerator {
     protected boolean isValidGround(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         Block block = state.getBlock();
-        return !block.isReplaceable(world, pos) && !state.getMaterial().isLiquid() && !block.isLeaves(state, world, pos) && !block.isWood(world, pos) && !block.hasTileEntity(state) && state.isSideSolid(world, pos, EnumFacing.UP);
+        return !WorldGenEldritchTotem.isProtectedBlock(world, pos) && !block.isReplaceable(world, pos) && state.isSideSolid(world, pos, EnumFacing.UP);
     }
 
     protected boolean hasValidClearance(World world, BlockPos pos) {
         for (int x = -RADIUS; x <= RADIUS; x++) {
             for (int z = -RADIUS; z <= RADIUS; z++) {
-                for (int y = 1; y <= 4; y++) {
+                for (int y = -DEPTH; y <= 4; y++) {
                     BlockPos target = pos.add(x, y, z);
-                    IBlockState state = world.getBlockState(target);
-                    Block block = state.getBlock();
 
-                    if (state.getMaterial().isLiquid() || block.hasTileEntity(state) || block.isWood(world, target) || block.isLeaves(state, world, target)) {
-                        return false;
+                    if (y <= 0) {
+                        if (x * x + y * y + z * z < 15 && WorldGenEldritchTotem.isProtectedBlock(world, target)) {
+                            return false;
+                        }
+
+                        continue;
                     }
 
                     if (y == 1 && isValidGround(world, target)) {
                         continue;
                     }
 
-                    if (!world.isAirBlock(target) && !block.isReplaceable(world, target)) {
+                    if (!WorldGenEldritchTotem.isReplaceableSpace(world, target)) {
                         return false;
                     }
                 }
@@ -150,9 +152,7 @@ public class WorldGenEldritchRing extends WorldGenerator {
         }
 
         for (int y = 5; y <= MAX_HEIGHT; y++) {
-            BlockPos target = pos.up(y);
-
-            if (!world.isAirBlock(target)) {
+            if (!world.isAirBlock(pos.up(y))) {
                 return false;
             }
         }
