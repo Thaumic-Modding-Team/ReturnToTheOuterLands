@@ -28,7 +28,7 @@ public abstract class MixinAIAltarFocus {
     public void updateTask() {
         BlockPos home = entity.getHomePosition();
 
-        if (home == null) {
+        if (home == null || home.equals(BlockPos.ORIGIN)) {
             return;
         }
 
