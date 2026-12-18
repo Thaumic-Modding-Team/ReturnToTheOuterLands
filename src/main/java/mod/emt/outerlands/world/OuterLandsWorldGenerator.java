@@ -48,8 +48,7 @@ public class OuterLandsWorldGenerator implements IWorldGenerator {
     }
 
     private void generateSurface(World world, Random random, int chunkX, int chunkZ) {
-        // Avoid spawning in the superflat world type
-        if (world.getWorldType() == WorldType.FLAT || !world.getWorldInfo().isMapFeaturesEnabled()) {
+        if (!world.getWorldInfo().isMapFeaturesEnabled()) {
             return;
         }
 
