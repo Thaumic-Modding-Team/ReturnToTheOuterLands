@@ -1,6 +1,7 @@
 package mod.emt.outerlands.biome;
 
 import com.invadermonky.thaumicapi.api.biome.ITaintedBiome;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkPrimer;
@@ -28,13 +29,16 @@ public class BiomeOuterLands extends Biome implements ITaintedBiome {
         this.topBlock = TABlocks.STONE.getDefaultState().withProperty(ITAStoneType.STONE_TYPE, ITAStoneType.StoneType.STONE_VOID);
         this.fillerBlock = TABlocks.STONE.getDefaultState().withProperty(ITAStoneType.STONE_TYPE, ITAStoneType.StoneType.STONE_VOID);
         this.flowers.clear();
-        this.decorator.mushroomsPerChunk = 0;
         this.spawnableCaveCreatureList.clear();
         this.spawnableCreatureList.clear();
         this.spawnableMonsterList.clear();
         this.spawnableWaterCreatureList.clear();
         this.spawnableMonsterList.add(new SpawnListEntry(EntityInhabitedZombie.class, 1, 1, 1));
         this.spawnableMonsterList.add(new SpawnListEntry(EntityTAEldritchGuardian.class, 1, 1, 1));
+    }
+
+    @Override
+    public void decorate(@NotNull World world, @NotNull Random rand, @NotNull BlockPos pos) {
     }
 
     @Override
