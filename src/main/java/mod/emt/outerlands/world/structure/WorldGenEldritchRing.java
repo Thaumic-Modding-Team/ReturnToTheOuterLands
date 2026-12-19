@@ -163,8 +163,9 @@ public class WorldGenEldritchRing extends WorldGenerator {
     protected boolean generateMaze(World world, Random random, BlockPos pos) {
         int chunkX = pos.getX() >> 4;
         int chunkZ = pos.getZ() >> 4;
-        int w = 8 + random.nextInt(5) * 2;
-        int h = 8 + random.nextInt(5) * 2;
+        // TODO: Config option for maze size
+        int w = 12 + random.nextInt(6) * 2;
+        int h = 12 + random.nextInt(6) * 2;
 
         if (MazeHandler.mazesInRange(world, chunkX, chunkZ, w, h)) {
             return false;
