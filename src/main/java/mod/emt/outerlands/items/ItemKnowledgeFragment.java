@@ -1,11 +1,10 @@
 package mod.emt.outerlands.items;
 
-import com.invadermonky.thaumicapi.utils.helpers.ResearchHelper;
-import mod.emt.outerlands.OuterLands;
+import com.invadermonky.thaumicapi.api.ThaumicAPI;
+import mod.emt.outerlands.items.base.ItemBase;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.EnumRarity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stats.StatList;
 import net.minecraft.util.ActionResult;
@@ -27,17 +26,10 @@ import thaumcraft.common.lib.SoundsTC;
 import java.util.List;
 import java.util.Objects;
 
-public class ItemKnowledgeFragment extends Item {
-    public ItemKnowledgeFragment(String name) {
-        this.setRegistryName(OuterLands.MOD_ID, name);
-        this.setTranslationKey(Objects.requireNonNull(this.getRegistryName()).toString());
-        this.setCreativeTab(OuterLands.tabOL);
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public @NotNull EnumRarity getRarity(@NotNull ItemStack stack) {
-        return EnumRarity.UNCOMMON;
+public class ItemKnowledgeFragment extends ItemBase {
+    public ItemKnowledgeFragment() {
+        super("knowledge_fragment");
+        this.setRarity(EnumRarity.UNCOMMON);
     }
 
     @Override
@@ -51,7 +43,7 @@ public class ItemKnowledgeFragment extends Item {
         ItemStack stack = player.getHeldItem(hand);
 
         if (!world.isRemote) {
-            ResearchCategory[] categories = ResearchHelper.getResearchCategories();
+            ResearchCategory[] categories = ThaumicAPI.getResearchCategories();
 
             if (categories.length == 0) {
                 return new ActionResult<>(EnumActionResult.FAIL, stack);

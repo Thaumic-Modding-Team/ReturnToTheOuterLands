@@ -26,6 +26,6 @@ public class BlockTotemHead extends BlockMaterial {
     @SideOnly(Side.CLIENT)
     @Override
     public void addInformation(@NotNull ItemStack stack, @Nullable World worldIn, @NotNull List<String> tooltip, @NotNull ITooltipFlag flag) {
-        tooltip.add(1, I18n.format("tooltip." + OuterLands.MOD_ID + ":" + unlocName));
+        tooltip.add(1, I18n.format("tooltip." + this.getRegistryName()));
     }
 }

@@ -7,8 +7,11 @@ import net.minecraft.util.math.RayTraceResult;
 import net.minecraftforge.client.event.DrawBlockHighlightEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
-@Mod.EventBusSubscriber(modid = OuterLands.MOD_ID)
+@SideOnly(Side.CLIENT)
+@Mod.EventBusSubscriber(modid = OuterLands.MOD_ID, value = Side.CLIENT)
 public class PortalBlockEvent {
     @SubscribeEvent
     public static void onDrawBlockHighlight(DrawBlockHighlightEvent event) {

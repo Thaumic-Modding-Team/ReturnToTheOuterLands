@@ -41,8 +41,6 @@ public class OuterLands {
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         LOGGER.info("Starting " + MOD_NAME);
-        //ConfigParser.setConfigDirectory(event.getModConfigurationDirectory());
-        //ConfigParser.initConfig();
         proxy.preInit();
         LOGGER.debug("Finished preInit phase.");
     }

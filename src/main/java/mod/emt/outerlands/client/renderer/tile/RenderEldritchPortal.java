@@ -12,11 +12,14 @@ import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.opengl.GL11;
 import thaumcraft.common.lib.utils.EntityUtils;
 import thecodex6824.thaumicaugmentation.client.renderer.texture.TATextures;
 
+@SideOnly(Side.CLIENT)
 public class RenderEldritchPortal extends TileEntitySpecialRenderer<TileEldritchPortal> {
     @Override
     public void render(@NotNull TileEldritchPortal tile, double x, double y, double z, float partialTicks, int destroyStage, float alpha) {

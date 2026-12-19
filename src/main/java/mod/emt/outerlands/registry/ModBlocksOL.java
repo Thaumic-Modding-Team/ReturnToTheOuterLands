@@ -19,11 +19,11 @@ import java.util.List;
 public class ModBlocksOL {
     public static Block ELDRITCH_ALTAR;
     public static Block ELDRITCH_PORTAL;
-    public static Block ELDRITCH_TOTEM_DEITY = null;
-    public static Block ELDRITCH_TOTEM_GUARDIAN = null;
-    public static Block ELDRITCH_TOTEM_POLE = null;
-    public static Block ELDRITCH_TOTEM_WISDOM = null;
-    public static Block ELDRITCH_TOTEM_WRATH = null;
+    public static Block ELDRITCH_TOTEM_DEITY;
+    public static Block ELDRITCH_TOTEM_GUARDIAN;
+    public static Block ELDRITCH_TOTEM_POLE;
+    public static Block ELDRITCH_TOTEM_WISDOM;
+    public static Block ELDRITCH_TOTEM_WRATH;
     public static Block KNOWLEDGE_GLYPHED_STONE;
     public static Block OBSIDIAN_TILE;
     public static Block OUTER_LANDS_LOCK;

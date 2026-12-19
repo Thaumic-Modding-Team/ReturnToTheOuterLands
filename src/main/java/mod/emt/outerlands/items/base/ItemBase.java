@@ -16,7 +16,7 @@ public class ItemBase extends Item {
         this.setRegistryName(OuterLands.MOD_ID, unlocName);
         this.setTranslationKey(Objects.requireNonNull(this.getRegistryName()).toString());
         this.setCreativeTab(OuterLands.tabOL);
-        this.setRarity(EnumRarity.EPIC);
+        this.setRarity(EnumRarity.COMMON);
     }
 
     public void setRarity(@NotNull IRarity rarity) {

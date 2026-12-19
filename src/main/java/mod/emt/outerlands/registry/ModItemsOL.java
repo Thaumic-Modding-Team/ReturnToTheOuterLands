@@ -15,6 +15,6 @@ public class ModItemsOL {
 
     public static void initItems() {
         MOD_ITEMS.add(ELDRITCH_EYE = new ItemBase("eldritch_eye"));
-        MOD_ITEMS.add(KNOWLEDGE_FRAGMENT = new ItemKnowledgeFragment("knowledge_fragment"));
+        MOD_ITEMS.add(KNOWLEDGE_FRAGMENT = new ItemKnowledgeFragment());
     }
 }

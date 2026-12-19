@@ -5,12 +5,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.item.ItemStack;
 
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 import thecodex6824.thaumicaugmentation.api.block.property.IStarfieldGlassType.GlassType;
 import thecodex6824.thaumicaugmentation.client.model.BuiltInRendererModel;
 import thecodex6824.thaumicaugmentation.client.model.CachedBakedModel;
 import thecodex6824.thaumicaugmentation.client.model.CachedBakedModelComplex;
 import thecodex6824.thaumicaugmentation.client.renderer.item.RenderItemBlockStarfieldGlass;
 
+@SideOnly(Side.CLIENT)
 public class RenderItemStarfield extends RenderItemBlockStarfieldGlass {
     public RenderItemStarfield(Block block) {
         super();

@@ -10,40 +10,42 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
+import java.util.Objects;
+
+@SideOnly(Side.CLIENT)
 public class SoundVacuum extends MovingSound {
     private static final float maxVolume = 3.0F;
     private static final float fadeSpeed = maxVolume / 40.0F;
-    public static final double soundRange = 24.0D * 24.0D;
+    public static final double soundRangeSqrd = 24.0D * 24.0D;
 
-    private final World world;
-    private final BlockPos pos;
+    private World world;
+    private BlockPos pos;
 
     public SoundVacuum(World world, BlockPos pos, SoundEvent sound) {
         super(sound, SoundCategory.AMBIENT);
-        this.world = world;
-        this.pos = pos.toImmutable();
+        this.setWorld(world);
+        this.setPos(pos);
         this.repeat = true;
         this.repeatDelay = 0;
         this.volume = 0.01F;
         this.pitch = 1.0F;
         this.attenuationType = AttenuationType.LINEAR;
-        this.xPosF = pos.getX() + 0.5F;
-        this.yPosF = pos.getY() + 0.5F;
-        this.zPosF = pos.getZ() + 0.5F;
     }
 
     @Override
     public void update() {
         Minecraft mc = Minecraft.getMinecraft();
 
-        if (mc.world != this.world || mc.player == null) {
+        if (this.world == null || mc.world != this.world || mc.player == null) {
             this.donePlaying = true;
             return;
         }
 
         double distance = mc.player.getDistanceSqToCenter(this.pos);
-        boolean active = isValidSource() && distance < soundRange;
+        boolean active = isValidSource() && distance < soundRangeSqrd;
         float targetVolume = active ? maxVolume : 0.0F;
 
         if (this.volume < targetVolume) {
@@ -52,7 +54,7 @@ public class SoundVacuum extends MovingSound {
             this.volume = Math.max(targetVolume, this.volume - fadeSpeed);
         }
 
-        if (!active && this.volume <= 0.0F) {
+        if (!active || this.volume <= 0.0F) {
             this.donePlaying = true;
         }
     }
@@ -75,7 +77,31 @@ public class SoundVacuum extends MovingSound {
         return this.pos;
     }
 
+    public void setPos(BlockPos pos) {
+        this.pos = pos.toImmutable();
+        this.xPosF = pos.getX() + 0.5F;
+        this.yPosF = pos.getY() + 0.5F;
+        this.zPosF = pos.getZ() + 0.5F;
+    }
+
     public World getWorld() {
         return this.world;
+    }
+
+    public void setWorld(World world) {
+        this.world = world;
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (!(object instanceof SoundVacuum))
+            return false;
+        SoundVacuum that = (SoundVacuum) object;
+        return Objects.equals(getPos(), that.getPos());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getPos());
     }
 }

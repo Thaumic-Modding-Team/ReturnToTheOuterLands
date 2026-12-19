@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.SoundHandler;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraftforge.common.MinecraftForge;
 import thecodex6824.thaumicaugmentation.api.TASounds;
 
 public class ClientProxy extends CommonProxy {
@@ -20,7 +19,6 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void init() {
         super.init();
-        MinecraftForge.EVENT_BUS.register(new OuterLandsSoundEventHandler());
         OuterLandsSoundEventHandler.init();
     }
 
@@ -31,33 +29,20 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public void playVacuumSound(World world, BlockPos pos) {
+        //TODO: See if this can just be moved to the vacuum block.
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.player == null || mc.world != world || !world.isBlockLoaded(pos)) {
+        if (mc.player == null || mc.world != world) {
             return;
         }
 
+        SoundVacuum soundVacuum = new SoundVacuum(world, pos, TASounds.RIFT_MOVER_OUTPUT_LOOP);
         SoundHandler handler = mc.getSoundHandler();
-        if (this.vacuumSound != null) {
-            if (this.vacuumSound.getWorld() != world || this.vacuumSound.isDonePlaying() || !handler.isSoundPlaying(this.vacuumSound)) {
-                handler.stopSound(this.vacuumSound);
-                this.vacuumSound = null;
-            }
-        }
 
-        if (mc.player.getDistanceSqToCenter(pos) >= SoundVacuum.soundRange) {
-            return;
+        if (!handler.isSoundPlaying(soundVacuum) && soundVacuum.isValidSource()) {
+            //TODO: Sporadic crash caused by this method call
+            try {
+                handler.playSound(soundVacuum);
+            } catch (Exception ignored) {}
         }
-
-        if (this.vacuumSound != null) {
-            return;
-        }
-
-        SoundVacuum sound = new SoundVacuum(world, pos, TASounds.RIFT_MOVER_OUTPUT_LOOP);
-        if (!sound.isValidSource()) {
-            return;
-        }
-
-        this.vacuumSound = sound;
-        handler.playSound(sound);
     }
 }

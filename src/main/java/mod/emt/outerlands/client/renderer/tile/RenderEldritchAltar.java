@@ -10,8 +10,11 @@ import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.item.ItemStack;
 
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 import org.jetbrains.annotations.NotNull;
 
+@SideOnly(Side.CLIENT)
 public class RenderEldritchAltar extends TileEntitySpecialRenderer<TileEldritchAltar> {
     private final ItemStack eye = new ItemStack(ModItemsOL.ELDRITCH_EYE);
 

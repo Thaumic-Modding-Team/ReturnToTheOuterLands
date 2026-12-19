@@ -4,6 +4,7 @@ import mod.emt.outerlands.OuterLands;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.MusicTicker;
 import net.minecraftforge.client.EnumHelperClient;
+import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
@@ -14,6 +15,7 @@ import thecodex6824.thaumicaugmentation.client.event.IClientResourceReloadDispat
 import thecodex6824.thaumicaugmentation.common.util.IResourceReloadDispatcher;
 
 @SideOnly(Side.CLIENT)
+@Mod.EventBusSubscriber(value = Side.CLIENT, modid = OuterLands.MOD_ID)
 public class OuterLandsSoundEventHandler {
     public static MusicTicker.MusicType OUTER_LANDS_AMBIENCE;
     private static OuterLandsSoundTicker outerLandsSound = null;
@@ -24,7 +26,7 @@ public class OuterLandsSoundEventHandler {
     }
 
     @SubscribeEvent
-    public void onClientTick(TickEvent.ClientTickEvent event) {
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase == TickEvent.Phase.START) {
             if (outerLandsSound == null) {
                 outerLandsSound = new OuterLandsSoundTicker(Minecraft.getMinecraft());
