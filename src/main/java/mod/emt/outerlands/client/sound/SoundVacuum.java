@@ -41,6 +41,7 @@ public class SoundVacuum extends MovingSound {
         Minecraft mc = Minecraft.getMinecraft();
 
         if (this.world == null || mc.world != this.world || mc.player == null) {
+            mc.getSoundHandler().stopSound(this);
             this.donePlaying = true;
             return;
         }
@@ -57,6 +58,7 @@ public class SoundVacuum extends MovingSound {
         }
 
         if (!active || this.volume <= 0.0F) {
+            mc.getSoundHandler().stopSound(this);
             this.donePlaying = true;
         }
     }
