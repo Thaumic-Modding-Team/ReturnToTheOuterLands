@@ -5,8 +5,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class MazeThread implements Runnable {
-    private static final int MAX_ATTEMPTS = 256;
-
     private final int x;
     private final int z;
     private final int w;
@@ -33,7 +31,7 @@ public class MazeThread implements Runnable {
         blueprint = null;
         int bossRoomCount = MazeGenerator.selectBossRoomCount(seed);
 
-        for (int attempt = 0; attempt < MAX_ATTEMPTS; ++attempt) {
+        for (int attempt = 0; attempt < 256; ++attempt) {
             if (Thread.currentThread().isInterrupted()) {
                 return;
             }
@@ -49,8 +47,8 @@ public class MazeThread implements Runnable {
 
     private Map<CellLoc, Short> createBlueprint(MazeGenerator generator) {
         Map<CellLoc, Short> cells = new LinkedHashMap<>();
-        int col = x - (1 + w / 2);
-        int row = z - (1 + h / 2);
+        int col = x - w / 2;
+        int row = z - h / 2;
 
         for (int a = 0; a < w; ++a) {
             for (int b = 0; b < h; ++b) {

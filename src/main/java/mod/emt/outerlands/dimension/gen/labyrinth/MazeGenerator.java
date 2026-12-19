@@ -104,13 +104,22 @@ public class MazeGenerator {
         List<Loc> bosses = reserveBossRooms();
 
         // Entrance Portal
-        int px = 1 + width / 2;
-        int py = 1 + height / 2;
+        int px = width / 2;
+        int py = height / 2;
         grid[py][px] = 1 << 8;
 
         // Temporary Blocked Areas
         reserveBlockedAreas();
         List<Integer> directions = Arrays.asList(N, S, E, W);
+
+        for (int dir : directions) {
+            int nx = px + getDX(dir);
+            int ny = py + getDY(dir);
+
+            if (grid[ny][nx] == -1) {
+                grid[ny][nx] = 0;
+            }
+        }
 
         // Generate Main Labyrinth
         if (!generatePassages(px, py, directions)) {
@@ -119,9 +128,6 @@ public class MazeGenerator {
 
         // Remove Temporary Blocked Areas
         clearBlockedAreas();
-
-        // Additional Entrance Connections
-        connectEntrance(px, py, directions);
 
         // Connect Boss Chambers
         Collections.shuffle(bosses, rand);
@@ -203,25 +209,18 @@ public class MazeGenerator {
         List<Loc> cells = new ArrayList<>();
         Collections.shuffle(directions, rand);
 
-        int direction = 0;
-        int xx = px, yy = py;
         for (int dir : directions) {
             int nx = px + getDX(dir);
             int ny = py + getDY(dir);
 
-            if (isInterior(nx, ny) && grid[ny][nx] <= 0) {
-                direction = dir;
-                xx = nx;
-                yy = ny;
-                break;
+            if (!isInterior(nx, ny) || grid[ny][nx] > 0) {
+                return false;
             }
-        }
 
-        if (direction == 0) return false;
-        grid[yy][xx] = 0;
-        connectCells(px, py, xx, yy, direction);
-        cells.add(new Loc(xx, yy));
-        boolean success = false;
+            grid[ny][nx] = 0;
+            connectCells(px, py, nx, ny, dir);
+            cells.add(new Loc(nx, ny));
+        }
 
         while (!cells.isEmpty()) {
             int index = getNextIndex(cells.size());
@@ -244,7 +243,6 @@ public class MazeGenerator {
                 connectCells(current.x, current.y, nx, ny, dir);
                 cells.add(new Loc(nx, ny));
                 carved = true;
-                success = true;
                 break;
             }
 
@@ -253,7 +251,17 @@ public class MazeGenerator {
             }
         }
 
-        return success;
+        for (int dir : directions) {
+            int nx = px + getDX(dir);
+            int ny = py + getDY(dir);
+            int exits = grid[ny][nx] & (N | S | E | W);
+
+            if (Integer.bitCount(exits) < 2) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private void clearBlockedAreas() {
@@ -262,19 +270,6 @@ public class MazeGenerator {
                 if (grid[y][x] < 0) {
                     grid[y][x] = 0;
                 }
-            }
-        }
-    }
-
-    private void connectEntrance(int px, int py, List<Integer> directions) {
-        Collections.shuffle(directions, rand);
-
-        for (int dir : directions) {
-            int nx = px + getDX(dir);
-            int ny = py + getDY(dir);
-
-            if (isInterior(nx, ny) && grid[ny][nx] > 0 && getFeature(nx, ny) == 0 && rand.nextBoolean()) {
-                connectCells(px, py, nx, ny, dir);
             }
         }
     }
