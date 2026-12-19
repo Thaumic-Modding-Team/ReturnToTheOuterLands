@@ -9,8 +9,6 @@ import net.minecraft.world.World;
 import thecodex6824.thaumicaugmentation.api.TASounds;
 
 public class ClientProxy extends CommonProxy {
-    private SoundVacuum vacuumSound;
-
     @Override
     public void preInit() {
         super.preInit();
@@ -29,7 +27,6 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public void playVacuumSound(World world, BlockPos pos) {
-        //TODO: See if this can just be moved to the vacuum block.
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.player == null || mc.world != world) {
             return;

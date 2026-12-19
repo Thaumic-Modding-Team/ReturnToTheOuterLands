@@ -22,12 +22,13 @@ public class SoundVacuum extends MovingSound {
     public static final double soundRangeSqrd = 24.0D * 24.0D;
 
     private World world;
-    private BlockPos pos;
 
     public SoundVacuum(World world, BlockPos pos, SoundEvent sound) {
         super(sound, SoundCategory.AMBIENT);
         this.setWorld(world);
-        this.setPos(pos);
+        this.xPosF = pos.getX() + 0.5F;
+        this.yPosF = pos.getY() + 0.5F;
+        this.zPosF = pos.getZ() + 0.5F;
         this.repeat = true;
         this.repeatDelay = 0;
         this.volume = 0.01F;
@@ -44,7 +45,8 @@ public class SoundVacuum extends MovingSound {
             return;
         }
 
-        double distance = mc.player.getDistanceSqToCenter(this.pos);
+        BlockPos pos = this.getPos();
+        double distance = mc.player.getDistanceSqToCenter(pos);
         boolean active = isValidSource() && distance < soundRangeSqrd;
         float targetVolume = active ? maxVolume : 0.0F;
 
@@ -60,11 +62,12 @@ public class SoundVacuum extends MovingSound {
     }
 
     public boolean isValidSource() {
-        if (!this.world.isBlockLoaded(this.pos)) {
+        BlockPos pos = this.getPos();
+        if (!this.world.isBlockLoaded(pos)) {
             return false;
         }
 
-        IBlockState state = this.world.getBlockState(this.pos);
+        IBlockState state = this.world.getBlockState(pos);
 
         if (state.getBlock() == ModBlocksOL.STARFIELD) {
             return state.getValue(BlockStarfield.EXPOSED);
@@ -74,14 +77,7 @@ public class SoundVacuum extends MovingSound {
     }
 
     public BlockPos getPos() {
-        return this.pos;
-    }
-
-    public void setPos(BlockPos pos) {
-        this.pos = pos.toImmutable();
-        this.xPosF = pos.getX() + 0.5F;
-        this.yPosF = pos.getY() + 0.5F;
-        this.zPosF = pos.getZ() + 0.5F;
+        return new BlockPos(this.xPosF, this.yPosF, this.zPosF);
     }
 
     public World getWorld() {
