@@ -14,6 +14,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.jetbrains.annotations.NotNull;
+import thaumcraft.client.fx.FXDispatcher;
 
 import javax.annotation.Nullable;
 import java.util.Random;
@@ -56,6 +57,17 @@ public class BlockRuneTrap extends BlockMaterial {
     @Override
     public boolean canCreatureSpawn(@NotNull IBlockState state, @NotNull IBlockAccess world, @NotNull BlockPos pos, EntityLiving.@NotNull SpawnPlacementType type) {
         return false;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void randomDisplayTick(@NotNull IBlockState state, @NotNull World world, @NotNull BlockPos pos, @NotNull Random rand) {
+        BlockPos particlePos = pos.add(rand.nextInt(2) - rand.nextInt(2), rand.nextInt(2) - rand.nextInt(2), rand.nextInt(2) - rand.nextInt(2));
+
+        if (world.isAirBlock(particlePos)) {
+            FXDispatcher.INSTANCE.blockRunes(particlePos.getX() + rand.nextFloat(), particlePos.getY() + rand.nextFloat(), particlePos.getZ() + rand.nextFloat(),
+                    0.5F + rand.nextFloat() * 0.5F, rand.nextFloat() * 0.3F, 0.9F + rand.nextFloat() * 0.1F, 16 + rand.nextInt(4), 0.0F);
+        }
     }
 
     @SuppressWarnings("deprecation")
