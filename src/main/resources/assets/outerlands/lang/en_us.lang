@@ -2,13 +2,14 @@ itemGroup.ReturnToTheOuterLandsTab=Return to The Outer Lands
 
 # Blocks
 tile.outerlands:eldritch_altar.name=The Outer Lands Altar
+tile.outerlands:eldritch_portal.name=The Outer Lands Portal
 tile.outerlands:eldritch_totem_head.name=Eldritch Totem Head
 tile.outerlands:eldritch_totem_pole.name=Eldritch Totem Pole
 tile.outerlands:knowledge_glyphed_stone.name=Intricate Glyphed Stone of Knowledge
 tile.outerlands:obsidian_tile.name=Obsidian Tile
 tile.outerlands:outer_lands_lock.name=The Outer Lands Lock
-tile.outerlands:eldritch_portal.name=The Outer Lands Portal
 tile.outerlands:outer_lands_starfield.name=Starry Void
+tile.outerlands:rune_trap.name=Trap Runes
 tile.outerlands:vacuum_block.name=The Outer Lands Vacuum Block
 
 # Chat

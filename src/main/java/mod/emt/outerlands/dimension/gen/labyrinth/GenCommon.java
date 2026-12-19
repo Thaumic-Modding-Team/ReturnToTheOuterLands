@@ -19,7 +19,6 @@ import thecodex6824.thaumicaugmentation.api.block.property.ITAStoneType.StoneTyp
 import java.util.*;
 import javax.annotation.Nullable;
 
-// TODO: Port rune trap blocks from older versions (not the decorative ones added by TA) that shock you and increase warp
 public class GenCommon {
     protected static final int PUNCTURE = 1;
     protected static final int STONE = 2;
@@ -37,6 +36,7 @@ public class GenCommon {
     protected static final int VOID_DOOR = 17;
     protected static final int ROCK = 18;
     protected static final int STONE_NOSPAWN = 19;
+    protected static final int STONE_TRAPPED = 20;
     protected static final int CRUST = 21;
     protected static final int PILLAR = 22;
     protected static final int SMOOTH_BRICKS = 23;
@@ -60,6 +60,7 @@ public class GenCommon {
     protected static final IBlockState CRUSTED_STONE = TABlocks.STONE.getDefaultState().withProperty(ITAStoneType.STONE_TYPE, StoneType.STONE_CRUSTED);
     protected static final IBlockState ELDRITCH_CAPSTONE = TABlocks.CAPSTONE.getDefaultState().withProperty(IObeliskType.OBELISK_TYPE, ObeliskType.ELDRITCH).withProperty(IAltarBlock.ALTAR, false);
     protected static final IBlockState ELDRITCH_TILE = BlocksTC.stoneEldritchTile.getDefaultState();
+    protected static final IBlockState RUNE_TRAP = ModBlocksOL.RUNE_TRAP.getDefaultState();
     protected static final IBlockState GLOWING_CRUSTED_STONE = TABlocks.STONE.getDefaultState().withProperty(ITAStoneType.STONE_TYPE, StoneType.STONE_CRUSTED_GLOWING);
     protected static final IBlockState KNOWLEDGE_GLYPHED_STONE = ModBlocksOL.KNOWLEDGE_GLYPHED_STONE.getDefaultState();
     protected static final IBlockState SMOOTH_ANCIENT_BRICKS = TABlocks.STONE.getDefaultState().withProperty(ITAStoneType.STONE_TYPE, StoneType.CHISELED_ANCIENT_BRICKS);
@@ -176,6 +177,12 @@ public class GenCommon {
                 }
                 state = ELDRITCH_TILE;
                 break;
+            case STONE_TRAPPED:
+                if (world.getBlockState(pos).equals(ANCIENT_ROCK) || world.getBlockState(pos).equals(SMOOTH_ANCIENT_BRICKS)) {
+                    return;
+                }
+                state = RUNE_TRAP;
+                break;
             default:
                 return;
         }
@@ -277,8 +284,12 @@ public class GenCommon {
                     continue;
                 }
 
-                int type = world.rand.nextInt(3) != 0 ? 0 : world.rand.nextInt(8) != 0 ? 1 : 2;
+                if (!isVacuumVisible(world, pos) && world.rand.nextInt(24) == 0) {
+                    world.setBlockState(pos, RUNE_TRAP, UPDATE_FLAGS);
+                    continue;
+                }
 
+                int type = world.rand.nextInt(3) != 0 ? 0 : world.rand.nextInt(8) != 0 ? 1 : 2;
                 switch (type) {
                     case 0:
                         world.setBlockState(pos, world.rand.nextBoolean() ? ELDRITCH_TILE : ANCIENT_RUNES, UPDATE_FLAGS);
@@ -287,6 +298,7 @@ public class GenCommon {
                             generateStrangeCrystal(world, pos);
                         }
                         break;
+
                     case 1:
                         world.setBlockState(pos, world.rand.nextInt(15) == 0 && !isVacuumVisible(world, pos) ? KNOWLEDGE_GLYPHED_STONE : ANCIENT_GLYPHS, UPDATE_FLAGS);
                         break;
@@ -662,6 +674,7 @@ public class GenCommon {
                     || state.equals(KNOWLEDGE_GLYPHED_STONE)
                     || state.equals(ANCIENT_LIGHT)
                     || state.equals(ANCIENT_PILLAR)
+                    || state.equals(RUNE_TRAP)
                     || state.equals(SMOOTH_ANCIENT_BRICKS)
                     || state.equals(CRUSTED_STONE)
                     || state.equals(GLOWING_CRUSTED_STONE)
