@@ -48,18 +48,6 @@ public class WorldGenEldritchRing extends WorldGenerator {
             {1, -3}
     };
 
-    private static final int[][] GROUND_CHECK_OFFSETS = {
-            {0, 0},
-            {-2, -2},
-            {-2,  2},
-            {2, -2},
-            {2, 2},
-            {-3,  0},
-            {3, 0},
-            {0, -3},
-            {0, 3}
-    };
-
     @Override
     public boolean generate(@NotNull World world, @NotNull Random random, @NotNull BlockPos pos) {
         return generateWithResult(world, random, pos) == GenerationResult.SUCCESS;
@@ -92,9 +80,23 @@ public class WorldGenEldritchRing extends WorldGenerator {
     }
 
     protected boolean isValidSpawnArea(World world, BlockPos pos) {
-        for (int[] offset : GROUND_CHECK_OFFSETS) {
-            if (!locationIsValidSpawn(world, pos.add(offset[0], 0, offset[1]))) {
-                return false;
+        int buffer = RADIUS + 2;
+
+        for (int x = -buffer; x <= buffer; x++) {
+            for (int z = -buffer; z <= buffer; z++) {
+                for (int y = -DEPTH; y <= 2; y++) {
+                    BlockPos target = pos.add(x, y, z);
+
+                    if (world.getBlockState(target).getMaterial().isLiquid()) {
+                        return false;
+                    }
+                }
+
+                if (Math.abs(x) <= RADIUS && Math.abs(z) <= RADIUS) {
+                    if (!locationIsValidSpawn(world, pos.add(x, 0, z))) {
+                        return false;
+                    }
+                }
             }
         }
 
@@ -164,10 +166,10 @@ public class WorldGenEldritchRing extends WorldGenerator {
         int chunkX = pos.getX() >> 4;
         int chunkZ = pos.getZ() >> 4;
         // TODO: Config option for maze size
-        int w = 12 + random.nextInt(6) * 2;
-        int h = 12 + random.nextInt(6) * 2;
+        int w = 13 + random.nextInt(6) * 2;
+        int h = 13 + random.nextInt(6) * 2;
 
-        if (MazeHandler.mazesInRange(world, chunkX, chunkZ, w, h)) {
+        if (MazeHandler.mazesInRange(world, chunkX, chunkZ, w / 2 + 1, h / 2 + 1)) {
             return false;
         }
 

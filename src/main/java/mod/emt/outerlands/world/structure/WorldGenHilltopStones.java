@@ -35,18 +35,6 @@ public class WorldGenHilltopStones extends WorldGenerator {
             {1, -3}
     };
 
-    private static final int[][] GROUND_CHECK_OFFSETS = {
-            {0, 0},
-            {-2, -2},
-            {-2, 2},
-            {2, -2},
-            {2, 2},
-            {-3, 0},
-            {3, 0},
-            {0, -3},
-            {0, 3}
-    };
-
     @Override
     public boolean generate(World world, @NotNull Random random, @NotNull BlockPos pos) {
         if (world.isRemote || world.provider.getDimension() != 0) {
@@ -68,9 +56,23 @@ public class WorldGenHilltopStones extends WorldGenerator {
     }
 
     protected boolean isValidSpawnArea(World world, BlockPos pos) {
-        for (int[] offset : GROUND_CHECK_OFFSETS) {
-            if (!locationIsValidSpawn(world, pos.add(offset[0], 0, offset[1]))) {
-                return false;
+        int buffer = RADIUS + 2;
+
+        for (int x = -buffer; x <= buffer; x++) {
+            for (int z = -buffer; z <= buffer; z++) {
+                for (int y = -DEPTH; y <= 2; y++) {
+                    BlockPos target = pos.add(x, y, z);
+
+                    if (world.getBlockState(target).getMaterial().isLiquid()) {
+                        return false;
+                    }
+                }
+
+                if (Math.abs(x) <= RADIUS && Math.abs(z) <= RADIUS) {
+                    if (!locationIsValidSpawn(world, pos.add(x, 0, z))) {
+                        return false;
+                    }
+                }
             }
         }
 

@@ -79,8 +79,8 @@ public class OuterLandsWorldGenerator implements IWorldGenerator {
     @Nullable
     private BlockPos getStructurePosition(World world, Random random, int chunkX, int chunkZ, int margin) {
         int range = 16 - margin * 2;
-        int x = chunkX * 16 + margin + random.nextInt(range);
-        int z = chunkZ * 16 + margin + random.nextInt(range);
+        int x = chunkX * 16 + 8 + margin + random.nextInt(range);
+        int z = chunkZ * 16 + 8 + margin + random.nextInt(range);
         BlockPos spawn = world.getSpawnPoint();
         double dx = (double) x - spawn.getX();
         double dz = (double) z - spawn.getZ();
@@ -126,9 +126,11 @@ public class OuterLandsWorldGenerator implements IWorldGenerator {
     }
 
     private boolean hasNearbyLiquid(World world, BlockPos pos, int radius) {
-        for (int x = -radius; x <= radius; x++) {
-            for (int z = -radius; z <= radius; z++) {
-                for (int y = -1; y <= 1; y++) {
+        int buffer = radius + 2;
+
+        for (int x = -buffer; x <= buffer; x++) {
+            for (int z = -buffer; z <= buffer; z++) {
+                for (int y = -3; y <= 2; y++) {
                     if (world.getBlockState(pos.add(x, y, z)).getMaterial().isLiquid()) {
                         return true;
                     }
