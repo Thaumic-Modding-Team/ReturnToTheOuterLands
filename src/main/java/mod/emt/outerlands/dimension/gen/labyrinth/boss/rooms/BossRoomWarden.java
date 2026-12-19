@@ -71,7 +71,7 @@ public final class BossRoomWarden extends BossRoomBase {
                 BlockPos lootPos = pos.add(a, 0, b);
                 if (world.isAirBlock(lootPos) && world.rand.nextFloat() < 0.90F) {
                     float rarity = world.rand.nextFloat();
-                    int type = rarity < 0.10F ? 2 : rarity < 0.30F ? 1 : 0;
+                    int type = rarity < 0.2F ? 2 : rarity < 0.4F ? 1 : 0;
                     placeUrn(world, lootPos, type);
                 }
             }

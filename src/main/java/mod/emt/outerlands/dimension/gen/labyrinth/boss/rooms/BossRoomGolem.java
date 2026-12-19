@@ -9,6 +9,9 @@ import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public final class BossRoomGolem extends BossRoomBase {
     @Override
@@ -30,14 +33,15 @@ public final class BossRoomGolem extends BossRoomBase {
             }
         }
 
-        // Obelisks + Loot
+        // Obelisks
         for (int a = -8; a <= 8; a += 16) {
             for (int b = -8; b <= 8; b += 16) {
-                BlockPos obelisk = center.add(a, 0, b);
-                generateObelisk(world, obelisk);
-                generateVaultLoot(world, obelisk);
+                generateObelisk(world, center.add(a, 0, b));
             }
         }
+
+        // Loot
+        generateVaultLoot(context);
 
         // Central Platform
         generatePlatform(world, center, 2);
@@ -48,12 +52,7 @@ public final class BossRoomGolem extends BossRoomBase {
         }
 
         EntityMob boss = (EntityMob) entity;
-
-        if (!spawnBoss(world, boss, center.up(), lockPos, null)) {
-            return false;
-        }
-
-        return true;
+        return spawnBoss(world, boss, center.up(), lockPos, null);
     }
 
     private static void generatePlatform(World world, BlockPos center, int radius) {
@@ -89,27 +88,41 @@ public final class BossRoomGolem extends BossRoomBase {
         }
     }
 
-    private static void generateVaultLoot(World world, BlockPos center) {
-        for (int a = -2; a <= 2; ++a) {
-            for (int b = -2; b <= 2; ++b) {
-                if (Math.max(Math.abs(a), Math.abs(b)) != 2) {
+    private static void generateVaultLoot(BossRoomContext context) {
+        World world = context.getWorld();
+        List<BlockPos> positions = new ArrayList<>();
+
+        for (int x = -11; x <= 11; ++x) {
+            for (int z = -11; z <= 11; ++z) {
+                if (Math.abs(x) <= 3 && Math.abs(z) <= 3) {
                     continue;
                 }
 
-                BlockPos pos = center.add(a, 0, b);
+                BlockPos pos = context.getRelativePos(x, 0, z);
 
-                if (!world.isAirBlock(pos) || world.rand.nextFloat() >= 0.40F) {
-                    continue;
+                if (world.isAirBlock(pos)) {
+                    positions.add(pos);
                 }
+            }
+        }
 
-                float rarity = world.rand.nextFloat();
-                int type = rarity < 0.05F ? 2 : rarity < 0.2F ? 1 : 0;
+        Collections.shuffle(positions, world.rand);
+        int attempts = Math.min(64, positions.size());
 
-                if (world.rand.nextFloat() < 0.3F) {
-                    placeCrate(world, pos, type);
-                } else {
-                    placeUrn(world, pos, type);
-                }
+        for (int i = 0; i < attempts; ++i) {
+            BlockPos pos = positions.get(i);
+
+            if (world.rand.nextFloat() >= 0.4F) {
+                continue;
+            }
+
+            float rarity = world.rand.nextFloat();
+            int type = rarity < 0.05F ? 2 : rarity < 0.2F ? 1 : 0;
+
+            if (world.rand.nextFloat() < 0.3F) {
+                placeCrate(world, pos, type);
+            } else {
+                placeUrn(world, pos, type);
             }
         }
     }
