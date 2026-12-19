@@ -6,9 +6,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
-import net.minecraftforge.fluids.BlockFluidBase;
 import thaumcraft.api.blocks.BlocksTC;
 import thaumcraft.common.entities.monster.cult.EntityCultistPortalLesser;
+import thaumcraft.common.entities.monster.tainted.EntityTaintacle;
 import thaumcraft.common.lib.utils.EntityUtils;
 import thecodex6824.thaumicaugmentation.api.TABlocks;
 import thecodex6824.thaumicaugmentation.api.block.property.IUrnType;
@@ -54,26 +54,49 @@ public class GenPassageRoom extends GenCommon {
         }
     }
 
-    // TODO: See if taint dust actually does spawn properly, otherwise it's a leftover from 1.8.9
     private static void generateTaintedRoom(World world, Random random, int x, int y, int z) {
-        if (BlocksTC.taintDust == null) {
+        BlockPos center = new BlockPos(x + 8, y + 2, z + 8);
+
+        for (int a = -2; a <= 2; ++a) {
+            for (int b = -2; b <= 2; ++b) {
+                if (a * a + b * b > 5 || random.nextFloat() < 0.25F) {
+                    continue;
+                }
+
+                BlockPos pos = center.add(a, 0, b);
+                BlockPos floor = pos.down();
+                removeDecorations(world, pos);
+
+                if (random.nextFloat() < 0.2F) {
+                    world.setBlockState(floor, BlocksTC.taintCrust.getDefaultState(), 2);
+                } else {
+                    world.setBlockState(floor, BlocksTC.taintSoil.getDefaultState(), 2);
+                }
+
+                if (world.isAirBlock(pos) && random.nextFloat() < 0.4F) {
+                    world.setBlockState(pos, BlocksTC.taintFibre.getDefaultState(), 2);
+                }
+            }
+        }
+
+        if (world.isRemote || world.getDifficulty() == EnumDifficulty.PEACEFUL) {
             return;
         }
 
-        IBlockState taintDust = BlocksTC.taintDust.getDefaultState();
-
-        if (taintDust.getPropertyKeys().contains(BlockFluidBase.LEVEL)) {
-            taintDust = taintDust.withProperty(BlockFluidBase.LEVEL, 3);
-        }
-
-        // Falling dust
-        for (int qq = 0; qq < 16; ++qq) {
-            BlockPos pos = new BlockPos(x + 8 + MathHelper.getInt(world.rand, -3, 3), y + 2 + qq / 2, z + 8 + MathHelper.getInt(world.rand, -3, 3));
+        for (int i = 0; i < 2; ++i) {
+            int offset = i == 0 ? -1 : 1;
+            BlockPos pos = center.add(offset, 0, offset);
             removeDecorations(world, pos);
-            world.setBlockState(pos, taintDust, 2);
+            world.setBlockToAir(pos);
+            world.setBlockState(pos.down(), BlocksTC.taintSoil.getDefaultState(), 2);
+            EntityTaintacle taintacle = new EntityTaintacle(world);
+            taintacle.setPosition(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
+            taintacle.onInitialSpawn(world.getDifficultyForLocation(pos), null);
+            EntityUtils.makeChampion(taintacle, true);
+            taintacle.enablePersistence();
+            world.spawnEntity(taintacle);
         }
     }
-
     private static void generateLiquidPool(World world, Random random, int x, int y, int z) {
         int q = random.nextInt(4);
         IBlockState liquid;
