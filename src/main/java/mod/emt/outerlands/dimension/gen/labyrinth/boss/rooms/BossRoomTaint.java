@@ -23,8 +23,40 @@ public final class BossRoomTaint extends BossRoomBase {
         BlockPos center = context.getCenter();
         IBlockState rock = BlocksTC.taintCrust.getDefaultState();
         IBlockState soil = BlocksTC.taintSoil.getDefaultState();
+        List<int[]> offsets = new ArrayList<>();
 
-        int[][] offsets = {{0, 0}, {3, 3}, {-3, 3}, {3, -3}, {-3, -3}};
+        offsets.add(new int[]{0, 0});
+        offsets.add(new int[]{3, 3});
+        offsets.add(new int[]{-3, 3});
+        offsets.add(new int[]{3, -3});
+        offsets.add(new int[]{-3, -3});
+
+        int bossCount = offsets.size();
+        for (int attempt = 0; attempt < 128 && offsets.size() < bossCount + 6; ++attempt) {
+            int x = random.nextInt(21) - 10;
+            int z = random.nextInt(21) - 10;
+
+            if (Math.abs(x) <= 5 && Math.abs(z) <= 5) {
+                continue;
+            }
+
+            boolean tooClose = false;
+
+            for (int[] offset : offsets) {
+                int dx = x - offset[0];
+                int dz = z - offset[1];
+
+                if (dx * dx + dz * dz < 16) {
+                    tooClose = true;
+                    break;
+                }
+            }
+
+            if (!tooClose) {
+                offsets.add(new int[]{x, z});
+            }
+        }
+
         for (int a = -12; a <= 12; ++a) {
             for (int b = -12; b <= 12; ++b) {
                 BlockPos base = center.add(b, 0, a);
@@ -70,29 +102,32 @@ public final class BossRoomTaint extends BossRoomBase {
         boolean[] giants = {true, pairA, !pairA, pairB, !pairB};
         List<EntityTaintacle> spawned = new ArrayList<>();
 
-        for (int i = 0; i < offsets.length; ++i) {
-            BlockPos p = center.add(offsets[i][0], 0, offsets[i][1]);
-            EntityTaintacle boss = giants[i] ? new EntityTaintacleGiant(world) : new EntityTaintacle(world);
-            boss.setLocationAndAngles(p.getX() + 0.5D, p.getY(), p.getZ() + 0.5D, context.getEntranceYaw(), 0.0F);
-            boss.onInitialSpawn(world.getDifficultyForLocation(p), null);
-            boss.rotationYawHead = boss.rotationYaw;
-            boss.renderYawOffset = boss.rotationYaw;
+        for (int i = 0; i < offsets.size(); ++i) {
+            int[] offset = offsets.get(i);
+            BlockPos p = center.add(offset[0], 0, offset[1]);
+            boolean bossTaintacle = i < bossCount;
+            boolean giant = bossTaintacle && giants[i];
+            EntityTaintacle taintacle = giant ? new EntityTaintacleGiant(world) : new EntityTaintacle(world);
+            taintacle.setLocationAndAngles(p.getX() + 0.5D, p.getY(), p.getZ() + 0.5D, context.getEntranceYaw(), 0.0F);
+            taintacle.onInitialSpawn(world.getDifficultyForLocation(p), null);
+            taintacle.rotationYawHead = taintacle.rotationYaw;
+            taintacle.renderYawOffset = taintacle.rotationYaw;
 
-            if (!giants[i]) {
-                EntityUtils.makeChampion(boss, true);
+            if (bossTaintacle && !giant) {
+                EntityUtils.makeChampion(taintacle, true);
             }
 
-            boss.enablePersistence();
+            taintacle.enablePersistence();
 
-            if (!world.spawnEntity(boss)) {
-                boss.setDead();
+            if (!world.spawnEntity(taintacle)) {
+                taintacle.setDead();
                 for (EntityTaintacle previous : spawned) {
                     previous.setDead();
                 }
                 return false;
             }
 
-            spawned.add(boss);
+            spawned.add(taintacle);
         }
 
         return true;

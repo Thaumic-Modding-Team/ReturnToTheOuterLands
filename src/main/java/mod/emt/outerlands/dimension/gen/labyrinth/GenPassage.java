@@ -7,9 +7,11 @@ import net.minecraft.tileentity.TileEntityMobSpawner;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.blocks.BlocksTC;
+import thaumcraft.common.entities.monster.tainted.EntityTaintacle;
 import thecodex6824.thaumicaugmentation.api.TABlocks;
 
 import java.util.Random;
@@ -173,7 +175,11 @@ public class GenPassage extends GenCommon {
                 generateCrustedPassage(world, random, x, z, y, cell);
                 break;
             case 23:
-                generateTaintedPassage(world, random, x, z, y);
+                if (random.nextBoolean()) {
+                    generateTaintedPassage(world, random, x, z, y);
+                } else {
+                    generateTaintaclePassage(world, random, x, z, y);
+                }
                 break;
             case 24:
                 generateSpiderPassage(world, random, x, z, y);
@@ -245,8 +251,102 @@ public class GenPassage extends GenCommon {
         }
     }
 
-    // Taint Fibre Growth
-    // TODO: More variants, like taintacle and taint seed spawns
+    private static void generateTaintaclePassage(World world, Random random, int x, int z, int y) {
+        BlockPos center = new BlockPos(x + 8, y + 3, z + 8);
+
+        int direction = random.nextBoolean() ? -1 : 1;
+        BlockPos[] spawnPositions = {
+                center.add(-1, 0, direction),
+                center.add(1, 0, -direction)
+        };
+
+        IBlockState soil = BlocksTC.taintSoil.getDefaultState();
+        IBlockState crust = BlocksTC.taintCrust.getDefaultState();
+        IBlockState fibre = BlocksTC.taintFibre.getDefaultState();
+
+        // Tainted Floors
+        for (int a = -2; a <= 2; ++a) {
+            for (int b = -2; b <= 2; ++b) {
+                BlockPos pos = center.add(a, 0, b);
+                BlockPos floor = pos.down();
+
+                if (!world.isAirBlock(pos) || !isPassageStone(world.getBlockState(floor))) {
+                    continue;
+                }
+
+                boolean spawnArea = false;
+
+                for (BlockPos spawnPos : spawnPositions) {
+                    if (pos.equals(spawnPos)) {
+                        spawnArea = true;
+                        break;
+                    }
+                }
+
+                if (spawnArea || random.nextFloat() < 0.65F) {
+                    removeDecorations(world, pos);
+                    world.setBlockState(floor, soil, 2);
+
+                    if (!spawnArea && random.nextFloat() < 0.15F) {
+                        world.setBlockState(pos, crust, 2);
+
+                        if (random.nextFloat() < 0.2F && world.isAirBlock(pos.up())) {
+                            world.setBlockState(pos.up(), crust, 2);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Fibrous Taint
+        for (int a = -3; a <= 3; ++a) {
+            for (int b = -3; b <= 3; ++b) {
+                for (int c = 0; c <= 4; ++c) {
+                    BlockPos pos = center.add(a, c, b);
+                    boolean spawnArea = false;
+
+                    for (BlockPos spawnPos : spawnPositions) {
+                        if (pos.equals(spawnPos) || pos.equals(spawnPos.up())) {
+                            spawnArea = true;
+                            break;
+                        }
+                    }
+
+                    if (spawnArea || !world.isAirBlock(pos) || !isAdjacentToSolidBlock(world, pos)) {
+                        continue;
+                    }
+
+                    float chance = isAdjacentToTaint(world, pos) ? 2.0F / 3.0F : 0.35F;
+
+                    if (random.nextFloat() < chance) {
+                        world.setBlockState(pos, fibre, 2);
+                    }
+                }
+            }
+        }
+
+        if (world.isRemote || world.getDifficulty() == EnumDifficulty.PEACEFUL) {
+            return;
+        }
+
+        // Taintacles
+        for (BlockPos pos : spawnPositions) {
+            if (!world.isAirBlock(pos) || !world.isAirBlock(pos.up())) {
+                continue;
+            }
+
+            removeDecorations(world, pos);
+            world.setBlockState(pos.down(), soil, 2);
+
+            EntityTaintacle taintacle = new EntityTaintacle(world);
+            taintacle.setPosition(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
+            taintacle.onInitialSpawn(world.getDifficultyForLocation(pos), null);
+            taintacle.enablePersistence();
+            world.spawnEntity(taintacle);
+        }
+    }
+
+    // Fibrous Taint
     private static void generateTaintedPassage(World world, Random random, int x, int z, int y) {
         for (int w = -4; w <= 4; ++w) {
             for (int h = -3; h <= 3; ++h) {
@@ -284,6 +384,18 @@ public class GenPassage extends GenCommon {
             spawner.getSpawnerBaseLogic().setEntityId(new ResourceLocation(Thaumcraft.MODID, "mindspider"));
             spawner.markDirty();
         }
+    }
+
+    private static boolean isAdjacentToTaint(World world, BlockPos pos) {
+        for (EnumFacing facing : EnumFacing.values()) {
+            IBlockState state = world.getBlockState(pos.offset(facing));
+
+            if (state.getBlock() == BlocksTC.taintSoil || state.getBlock() == BlocksTC.taintCrust) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static boolean isPassageStone(IBlockState state) {
