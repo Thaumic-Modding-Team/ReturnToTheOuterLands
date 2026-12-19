@@ -7,6 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
@@ -17,11 +18,18 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.Style;
 import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 import org.jetbrains.annotations.NotNull;
+import thecodex6824.thaumicaugmentation.api.TAConfig;
 
+import javax.annotation.Nullable;
+import java.util.List;
 import java.util.Objects;
 
 public class BlockEldritchAltar extends Block {
@@ -127,5 +135,13 @@ public class BlockEldritchAltar extends Block {
         }
 
         return true;
+    }
+
+    @SideOnly(Side.CLIENT)
+    public void addInformation(@NotNull ItemStack stack, @Nullable World worldIn, @NotNull List<String> tooltip, @NotNull ITooltipFlag flag) {
+        super.addInformation(stack, worldIn, tooltip, flag);
+        if (!TAConfig.disableCreativeOnlyText.getValue()) {
+            tooltip.add((new TextComponentTranslation("thaumicaugmentation.text.creative_only")).setStyle((new Style()).setColor(TextFormatting.DARK_PURPLE)).getFormattedText());
+        }
     }
 }

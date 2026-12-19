@@ -6,12 +6,9 @@ tile.outerlands:eldritch_totem_head.name=Eldritch Totem Head
 tile.outerlands:eldritch_totem_pole.name=Eldritch Totem Pole
 tile.outerlands:knowledge_glyphed_stone.name=Intricate Glyphed Stone of Knowledge
 tile.outerlands:obsidian_tile.name=Obsidian Tile
-tile.outerlands:outer_lands_lock.boss.name=The Outer Lands Boss Lock
-tile.outerlands:outer_lands_lock.labyrinth.name=The Outer Lands Labyrinth Lock
-tile.outerlands:outer_lands_lock.library.name=The Outer Lands Library Lock
-tile.outerlands:outer_lands_lock.prison.name=The Outer Lands Prison Lock
+tile.outerlands:outer_lands_lock.name=The Outer Lands Lock
 tile.outerlands:eldritch_portal.name=The Outer Lands Portal
-tile.outerlands:outer_lands_starfield.name=The Outer Lands Starfield
+tile.outerlands:outer_lands_starfield.name=Starry Void
 tile.outerlands:vacuum_block.name=The Outer Lands Vacuum Block
 
 # Chat
