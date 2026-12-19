@@ -1,6 +1,7 @@
 package mod.emt.outerlands.registry;
 
 import mod.emt.outerlands.OuterLands;
+import mod.emt.outerlands.blocks.BlockOuterLandsLock;
 import mod.emt.outerlands.blocks.BlockStarfield;
 import mod.emt.outerlands.client.model.BuiltInStarfieldModel;
 import mod.emt.outerlands.client.renderer.item.RenderItemStarfield;
@@ -16,7 +17,6 @@ import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.renderer.block.statemap.StateMap;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
-import net.minecraft.item.ItemMultiTexture;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.client.event.ModelBakeEvent;
@@ -31,7 +31,6 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.registries.IForgeRegistry;
-import thecodex6824.thaumicaugmentation.api.block.property.IEldritchLockType;
 import thecodex6824.thaumicaugmentation.api.block.property.IStarfieldGlassType;
 import thecodex6824.thaumicaugmentation.client.renderer.tile.RenderEldritchLock;
 import thecodex6824.thaumicaugmentation.client.renderer.tile.RenderStarfieldGlass;
@@ -65,8 +64,8 @@ public class RegistrarOL {
                 return;
             }
             ItemBlock item;
-            if (block == ModBlocksOL.OUTER_LANDS_LOCK) {
-                item = new ItemMultiTexture(block, block, stack -> IEldritchLockType.LockType.values()[stack.getMetadata() & 3].getName());
+            if (block instanceof BlockOuterLandsLock) {
+                item = ((BlockOuterLandsLock) block).createItemBlock();
             } else {
                 item = new ItemBlock(block);
             }

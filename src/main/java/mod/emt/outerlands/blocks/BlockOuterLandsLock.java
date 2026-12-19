@@ -67,7 +67,7 @@ public class BlockOuterLandsLock extends BlockEldritchLock {
     public void getSubBlocks(CreativeTabs tab, NonNullList<ItemStack> items) {
         if (tab == this.getCreativeTab() || tab == CreativeTabs.SEARCH) {
             for (LockType type : LockType.values()) {
-                items.add(new ItemStack(this, 1, type.ordinal()));
+                items.add(new ItemStack(this, 1, type.getMeta()));
             }
         }
     }

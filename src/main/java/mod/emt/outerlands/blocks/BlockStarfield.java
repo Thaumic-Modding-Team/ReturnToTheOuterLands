@@ -8,6 +8,7 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -15,15 +16,22 @@ import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.Style;
+import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 import org.jetbrains.annotations.NotNull;
+import thecodex6824.thaumicaugmentation.api.TAConfig;
 import thecodex6824.thaumicaugmentation.api.block.property.IStarfieldGlassType;
 import thecodex6824.thaumicaugmentation.common.block.BlockStarfieldGlass;
 import thecodex6824.thaumicaugmentation.common.block.trait.IRenderableSides;
 
 import javax.annotation.Nullable;
+import java.util.List;
 import java.util.Objects;
 
 public class BlockStarfield extends BlockStarfieldGlass {
@@ -189,6 +197,14 @@ public class BlockStarfield extends BlockStarfieldGlass {
                     world.scheduleUpdate(adjacent, ModBlocksOL.VACUUM_BLOCK, 1);
                 }
             }
+        }
+    }
+
+    @SideOnly(Side.CLIENT)
+    public void addInformation(@NotNull ItemStack stack, @Nullable World worldIn, @NotNull List<String> tooltip, @NotNull ITooltipFlag flag) {
+        super.addInformation(stack, worldIn, tooltip, flag);
+        if (!TAConfig.disableCreativeOnlyText.getValue()) {
+            tooltip.add((new TextComponentTranslation("thaumicaugmentation.text.creative_only")).setStyle((new Style()).setColor(TextFormatting.DARK_PURPLE)).getFormattedText());
         }
     }
 }
