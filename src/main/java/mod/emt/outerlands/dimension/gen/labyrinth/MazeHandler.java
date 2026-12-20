@@ -263,7 +263,7 @@ public final class MazeHandler {
 
     @Nullable
     public static CellLoc findBossRoom(World world, BlockPos lockPos) {
-        if (world.isRemote || world.provider.getDimension() != ModDimensionsOL.OUTER_LANDS_ID) {
+        if (world.isRemote || world.provider.getDimension() != ModDimensionsOL.OUTER_LANDS.getId()) {
             return null;
         }
 
@@ -307,7 +307,7 @@ public final class MazeHandler {
     }
 
     public static boolean prepareBossRoom(WorldServer world, CellLoc room) {
-        if (world.provider.getDimension() != ModDimensionsOL.OUTER_LANDS_ID) {
+        if (world.provider.getDimension() != ModDimensionsOL.OUTER_LANDS.getId()) {
             return false;
         }
 
@@ -332,7 +332,7 @@ public final class MazeHandler {
     }
 
     public static void generateEldritch(World world, Random random, int cx, int cz) {
-        if (world.isRemote || world.provider.getDimension() != ModDimensionsOL.OUTER_LANDS_ID) {
+        if (world.isRemote || world.provider.getDimension() != ModDimensionsOL.OUTER_LANDS.getId()) {
             return;
         }
 
@@ -386,7 +386,7 @@ public final class MazeHandler {
 
     @Nullable
     public static BlockPos prepareEntrance(WorldServer world, int chunkX, int chunkZ) {
-        if (world.provider.getDimension() != ModDimensionsOL.OUTER_LANDS_ID) {
+        if (world.provider.getDimension() != ModDimensionsOL.OUTER_LANDS.getId()) {
             return null;
         }
 

@@ -1,5 +1,6 @@
 package mod.emt.outerlands.world;
 
+import mod.emt.outerlands.config.OuterLandsConfig;
 import mod.emt.outerlands.dimension.gen.labyrinth.MazeHandler;
 import mod.emt.outerlands.registry.ModDimensionsOL;
 import mod.emt.outerlands.world.structure.WorldGenEldritchRing;
@@ -19,13 +20,9 @@ import javax.annotation.Nullable;
 import java.util.Random;
 
 public class OuterLandsWorldGenerator implements IWorldGenerator {
-    private static final int ELDRITCH_RING_RARITY = 66;
-    private static final int ELDRITCH_TOTEM_RARITY = 300;
-    private static final int HILLTOP_STONES_RARITY = 250;
-
-    private final WorldGenEldritchRing eldritchRing = new WorldGenEldritchRing();
-    private final WorldGenHilltopStones hilltopStones = new WorldGenHilltopStones();
+    private final WorldGenEldritchRing eldritchObelisk = new WorldGenEldritchRing();
     private final WorldGenEldritchTotem eldritchTotem = new WorldGenEldritchTotem();
+    private final WorldGenHilltopStones hilltopStones = new WorldGenHilltopStones();
 
     @Override
     public void generate(Random random, int chunkX, int chunkZ, World world, IChunkGenerator chunkGenerator, IChunkProvider chunkProvider) {
@@ -35,7 +32,7 @@ public class OuterLandsWorldGenerator implements IWorldGenerator {
 
         int dimension = world.provider.getDimension();
 
-        if (dimension == ModDimensionsOL.OUTER_LANDS_ID) {
+        if (dimension == ModDimensionsOL.OUTER_LANDS.getId()) {
             generateOuterLands(world, random, chunkX, chunkZ);
         } else if (dimension == 0) {
             generateSurface(world, random, chunkX, chunkZ);
@@ -51,15 +48,19 @@ public class OuterLandsWorldGenerator implements IWorldGenerator {
             return;
         }
 
-        if (random.nextInt(ELDRITCH_RING_RARITY) == 0) {
+        int obeliskWeight = OuterLandsConfig.structures.eldritchObeliskWeight;
+        int hilltopWeight = OuterLandsConfig.structures.hilltopStonesWeight;
+        int totemWeight = OuterLandsConfig.structures.eldritchTotemWeight;
+
+        if (obeliskWeight > 0 && random.nextInt(obeliskWeight) == 0) {
             BlockPos pos = getStructurePosition(world, random, chunkX, chunkZ, 3);
 
-            if (pos != null && eldritchRing.generate(world, random, pos)) {
+            if (pos != null && eldritchObelisk.generate(world, random, pos)) {
                 return;
             }
         }
 
-        if (random.nextInt(HILLTOP_STONES_RARITY) == 0) {
+        if (hilltopWeight > 0 && random.nextInt(hilltopWeight) == 0) {
             BlockPos pos = getStructurePosition(world, random, chunkX, chunkZ, 3);
 
             if (pos != null && hilltopStones.generate(world, random, pos)) {
@@ -67,7 +68,7 @@ public class OuterLandsWorldGenerator implements IWorldGenerator {
             }
         }
 
-        if (random.nextInt(ELDRITCH_TOTEM_RARITY) == 0) {
+        if (totemWeight > 0 && random.nextInt(totemWeight) == 0) {
             BlockPos pos = getStructurePosition(world, random, chunkX, chunkZ, 1);
 
             if (pos != null) {

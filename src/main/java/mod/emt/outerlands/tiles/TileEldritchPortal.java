@@ -71,7 +71,7 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
 
         ++ticks;
 
-        if (!world.isRemote && !open && world.provider.getDimension() == ModDimensionsOL.OUTER_LANDS_ID) {
+        if (!world.isRemote && !open && world.provider.getDimension() == ModDimensionsOL.OUTER_LANDS.getId()) {
             setOpen(true);
         }
 
@@ -109,11 +109,11 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
         int dimension = world.provider.getDimension();
         boolean entering = dimension == DimensionType.OVERWORLD.getId();
 
-        if (!entering && dimension != ModDimensionsOL.OUTER_LANDS_ID) {
+        if (!entering && dimension != ModDimensionsOL.OUTER_LANDS.getId()) {
             return false;
         }
 
-        int destinationDimension = entering ? ModDimensionsOL.OUTER_LANDS_ID : 0;
+        int destinationDimension = entering ? ModDimensionsOL.OUTER_LANDS.getId() : 0;
         int chunkX = pos.getX() >> 4;
         int chunkZ = pos.getZ() >> 4;
         WorldServer destinationWorld = server.getWorld(destinationDimension);

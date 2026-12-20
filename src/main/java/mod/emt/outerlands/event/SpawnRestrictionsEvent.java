@@ -31,7 +31,7 @@ public class SpawnRestrictionsEvent {
     public static void onCheckSpawn(LivingSpawnEvent.CheckSpawn event) {
         World world = event.getWorld();
 
-        if (world.isRemote || world.provider.getDimension() != ModDimensionsOL.OUTER_LANDS_ID) {
+        if (world.isRemote || world.provider.getDimension() != ModDimensionsOL.OUTER_LANDS.getId()) {
             return;
         }
 

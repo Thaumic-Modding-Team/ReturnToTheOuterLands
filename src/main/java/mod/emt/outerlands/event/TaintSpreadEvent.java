@@ -12,14 +12,14 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 public class TaintSpreadEvent {
     @SubscribeEvent
     public static void onSustainTaint(SustainTaintEvent event) {
-        if (event.getWorld().provider.getDimension() == ModDimensionsOL.OUTER_LANDS_ID) {
+        if (event.getWorld().provider.getDimension() == ModDimensionsOL.OUTER_LANDS.getId()) {
             event.setCanSustainTaint(true);
         }
     }
 
     @SubscribeEvent
     public static void onTaintFibreSpread(TaintFibreSpreadEvent event) {
-        if (event.getWorld().provider.getDimension() == ModDimensionsOL.OUTER_LANDS_ID) {
+        if (event.getWorld().provider.getDimension() == ModDimensionsOL.OUTER_LANDS.getId()) {
             event.setResult(TaintFibreSpreadEvent.Result.DENY);
         }
     }

@@ -12,7 +12,7 @@ public class EldritchGuardianVisibilityEvent {
     @SuppressWarnings("deprecation")
     @SubscribeEvent
     public static void onEntityInOuterLands(EntityInOuterLandsEvent event) {
-        if (event.getEntity().world.provider.getDimension() == ModDimensionsOL.OUTER_LANDS_ID) {
+        if (event.getEntity().world.provider.getDimension() == ModDimensionsOL.OUTER_LANDS.getId()) {
             event.setResult(Event.Result.ALLOW);
         }
     }

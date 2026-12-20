@@ -1,5 +1,6 @@
 package mod.emt.outerlands.dimension.gen.labyrinth;
 
+import mod.emt.outerlands.config.OuterLandsConfig;
 import mod.emt.outerlands.dimension.gen.labyrinth.boss.BossRoomRegistry;
 
 import java.util.ArrayList;
@@ -199,8 +200,9 @@ public class MazeGenerator {
             throw new IllegalStateException("No boss rooms have been registered");
         }
 
-        int min = Math.max(MIN_BOSS_ROOMS, Math.min(MAX_BOSS_ROOMS, 4)); // TODO: Min boss room config
-        int max = Math.max(min, Math.min(MAX_BOSS_ROOMS, 4)); // TODO: Max boss room config
+        // Min + Max Boss Rooms generated (4 at max)
+        int min = Math.max(MIN_BOSS_ROOMS, Math.min(MAX_BOSS_ROOMS, OuterLandsConfig.settings.minBossRooms));
+        int max = Math.max(min, Math.min(MAX_BOSS_ROOMS, OuterLandsConfig.settings.maxBossRooms));
 
         return min + new Random(seed ^ 0xB055L).nextInt(max - min + 1);
     }

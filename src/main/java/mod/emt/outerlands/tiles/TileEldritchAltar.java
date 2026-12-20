@@ -1,5 +1,6 @@
 package mod.emt.outerlands.tiles;
 
+import mod.emt.outerlands.config.OuterLandsConfig;
 import mod.emt.outerlands.dimension.gen.labyrinth.MazeHandler;
 import mod.emt.outerlands.entity.IRitualCleric;
 import mod.emt.outerlands.network.PacketHandler;
@@ -56,15 +57,6 @@ import java.util.function.Function;
 public class TileEldritchAltar extends TileEntity implements IInteractWithCaster, ITickable {
     public static final byte SPAWN_TYPE_CRIMSON = 0;
     public static final byte SPAWN_TYPE_ELDRITCH = 1;
-
-    private static final int CULTIST_LIMIT = 8;
-    private static final int GUARDIAN_LIMIT = 4;
-    private static final int CRIMSON_SPAWN_INTERVAL = 60;
-    private static final int ELDRITCH_SPAWN_INTERVAL = 600;
-
-    private static final int PORTAL_CHARGE_DURATION = 120;
-    private static final int IMPETUS_COST = 30;
-    private static final int PORTAL_COUNT = 4;
 
     private static final int[][] CLERIC_OFFSETS = {
             {-2, -2},
@@ -155,7 +147,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
             return;
         }
 
-        if (!world.isAnyPlayerWithinRangeAt(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 48.0D)) {
+        if (!world.isAnyPlayerWithinRangeAt(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, OuterLandsConfig.obelisk.activationRange)) {
             return;
         }
 
@@ -173,7 +165,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
             }
         }
 
-        int interval = crimsonPhase ? CRIMSON_SPAWN_INTERVAL : ELDRITCH_SPAWN_INTERVAL;
+        int interval = crimsonPhase ? OuterLandsConfig.obelisk.crimsonSpawnInterval : OuterLandsConfig.obelisk.guardianSpawnInterval;
 
         if (++counter < interval) {
             return;
@@ -199,12 +191,19 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
             return false;
         }
 
-        ItemStack conductor = findImpetusConductor(stack);
-        if (conductor.isEmpty()) {
-            return false;
+        int impetusCost = OuterLandsConfig.obelisk.impetusCost;
+        ItemStack conductor = ItemStack.EMPTY;
+
+        if (impetusCost > 0) {
+            conductor = findImpetusConductor(stack);
+
+            if (conductor.isEmpty()) {
+                return false;
+            }
         }
 
         TileEldritchPortal portal = (TileEldritchPortal) tile;
+
         if (world.isRemote) {
             return true;
         }
@@ -220,8 +219,19 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
             return true;
         }
 
+        if (impetusCost == 0) {
+            if (!checkForMaze()) {
+                player.sendStatusMessage(new TextComponentTranslation("chat.outerlands:eldritch_altar_error"), true);
+                return true;
+            }
+
+            portalChargeTicks = 0;
+            finishPortalOpening();
+            return true;
+        }
+
         IImpetusStorage storage = conductor.getCapability(CapabilityImpetusStorage.IMPETUS_STORAGE, null);
-        if (storage == null || !storage.canExtract() || storage.getEnergyStored() < IMPETUS_COST) {
+        if (storage == null || !storage.canExtract() || storage.getEnergyStored() < impetusCost) {
             player.sendStatusMessage(new TextComponentTranslation("chat.outerlands:insufficient_impetus"), true);
             return true;
         }
@@ -231,7 +241,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
             return true;
         }
 
-        if (!ImpetusAPI.tryExtractFully(storage, IMPETUS_COST)) {
+        if (!ImpetusAPI.tryExtractFully(storage, impetusCost)) {
             player.sendStatusMessage(new TextComponentTranslation("chat.outerlands:insufficient_impetus"), true);
             return true;
         }
@@ -239,7 +249,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         storage.onEnergyChanged();
         player.inventory.markDirty();
         syncCasterAugments(player, stack);
-        portalChargeTicks = PORTAL_CHARGE_DURATION;
+        portalChargeTicks = OuterLandsConfig.obelisk.portalChargeDuration;
         world.playSound(null, pos.up(), TASounds.RIFT_ENERGY_ZAP, SoundCategory.BLOCKS, 1.0F, 1.0F);
 
         for (int i = 0; i < 4; ++i) {
@@ -389,7 +399,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         }
 
         spawnedClerics = true;
-        clericRecruitmentCooldown = 400;
+        clericRecruitmentCooldown = OuterLandsConfig.obelisk.clericRecruitmentCooldown;
         markDirty();
     }
 
@@ -426,7 +436,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
 
                 if (world.spawnEntity(cleric)) {
                     spawnCultistParticles(cleric);
-                    clericRecruitmentCooldown = 400;
+                    clericRecruitmentCooldown = OuterLandsConfig.obelisk.clericRecruitmentCooldown;
                     markDirty();
                     return true;
                 }
@@ -489,7 +499,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
     private void spawnGuards() {
         AxisAlignedBB area = new AxisAlignedBB(pos).grow(24.0D, 16.0D, 24.0D);
 
-        if (world.getEntitiesWithinAABB(EntityCultist.class, area, EntityCultist::isEntityAlive).size() >= CULTIST_LIMIT) {
+        if (world.getEntitiesWithinAABB(EntityCultist.class, area, EntityCultist::isEntityAlive).size() >= OuterLandsConfig.obelisk.cultistLimit) {
             return;
         }
 
@@ -502,7 +512,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
 
             EntityCultist cultist;
 
-            if (world.rand.nextFloat() < 0.2F) {
+            if (world.rand.nextFloat() < OuterLandsConfig.obelisk.clericGuardChance) {
                 cultist = new EntityCultistCleric(world);
             } else {
                 cultist = new EntityCultistKnight(world);
@@ -535,11 +545,16 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
             return;
         }
 
+        int portalCount = OuterLandsConfig.obelisk.lesserPortalCount;
+        if (portalCount <= 0) {
+            return;
+        }
+
         List<BlockPos> spawnedPositions = new ArrayList<>();
         double startingAngle = world.rand.nextDouble() * Math.PI * 2.0D;
 
-        for (int i = 0; i < PORTAL_COUNT; i++) {
-            double baseAngle = startingAngle + i * (Math.PI * 2.0D / PORTAL_COUNT);
+        for (int i = 0; i < portalCount; i++) {
+            double baseAngle = startingAngle + i * (Math.PI * 2.0D / portalCount);
             BlockPos spawned = trySpawnLesserPortal(baseAngle, 5, 8, spawnedPositions, false);
 
             if (spawned == null) {
@@ -641,7 +656,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
     private void spawnGuardian() {
         AxisAlignedBB area = new AxisAlignedBB(pos).grow(24.0D, 16.0D, 24.0D);
 
-        if (world.getEntitiesWithinAABB(EntityTAEldritchGuardian.class, area, EntityTAEldritchGuardian::isEntityAlive).size() >= GUARDIAN_LIMIT) {
+        if (world.getEntitiesWithinAABB(EntityTAEldritchGuardian.class, area, EntityTAEldritchGuardian::isEntityAlive).size() >= OuterLandsConfig.obelisk.guardianLimit) {
             return;
         }
 
@@ -739,7 +754,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
     public void readFromNBT(@NotNull NBTTagCompound compound) {
         super.readFromNBT(compound);
 
-        portalChargeTicks = MathHelper.clamp(compound.getInteger("portalChargeTicks"), 0, PORTAL_CHARGE_DURATION);
+        portalChargeTicks = Math.max(0, compound.getInteger("portalChargeTicks"));
         eyes = (byte) MathHelper.clamp(compound.getByte("eyes"), 0, 4);
         spawnedClerics = compound.getBoolean("spawnedClerics");
 
@@ -753,7 +768,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         }
 
         ritualCompleted = compound.getBoolean("ritualCompleted");
-        clericRecruitmentCooldown = MathHelper.clamp(compound.getInteger("clericRecruitmentCooldown"), 0, 400);
+        clericRecruitmentCooldown = Math.max(0, compound.getInteger("clericRecruitmentCooldown"));
 
         if (ritualCompleted) {
             clericRecruitmentCooldown = 0;

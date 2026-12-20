@@ -16,7 +16,7 @@ public class TABossDropEvent {
     public static void onLivingDrops(LivingDropsEvent event) {
         EntityLivingBase entity = event.getEntityLiving();
 
-        if (entity.world.provider.getDimension() == ModDimensionsOL.OUTER_LANDS_ID) {
+        if (entity.world.provider.getDimension() == ModDimensionsOL.OUTER_LANDS.getId()) {
             if (entity instanceof EntityTAEldritchGolem || entity instanceof EntityTAEldritchWarden) {
                 event.getDrops().removeIf(drop -> drop.getItem().getItem() == TAItems.RESEARCH_NOTES);
             }
