@@ -58,6 +58,7 @@ import java.util.function.Function;
 public class TileEldritchAltar extends TileEntity implements IInteractWithCaster, ITickable {
     public static final byte SPAWN_TYPE_CRIMSON = 0;
     public static final byte SPAWN_TYPE_ELDRITCH = 1;
+    public static int CULTIST_LIMIT = 8;
 
     private static final int[][] CLERIC_OFFSETS = {
             {-2, -2},
@@ -148,7 +149,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
             return;
         }
 
-        if (!world.isAnyPlayerWithinRangeAt(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, OuterLandsConfig.obelisk.activationRange)) {
+        if (!world.isAnyPlayerWithinRangeAt(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 48.0)) {
             return;
         }
 
@@ -166,7 +167,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
             }
         }
 
-        int interval = crimsonPhase ? OuterLandsConfig.obelisk.crimsonSpawnInterval : OuterLandsConfig.obelisk.guardianSpawnInterval;
+        int interval = crimsonPhase ? OuterLandsConfig.obelisk.reinforcementInterval : OuterLandsConfig.obelisk.guardianSpawnInterval;
 
         if (++counter < interval) {
             return;
@@ -250,7 +251,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         storage.onEnergyChanged();
         player.inventory.markDirty();
         syncCasterAugments(player, stack);
-        portalChargeTicks = OuterLandsConfig.obelisk.portalChargeDuration;
+        portalChargeTicks = 120;
         world.playSound(null, pos.up(), TASounds.RIFT_ENERGY_ZAP, SoundCategory.BLOCKS, 1.0F, 1.0F);
 
         for (int i = 0; i < 4; ++i) {
@@ -398,7 +399,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         }
 
         spawnedClerics = true;
-        clericRecruitmentCooldown = OuterLandsConfig.obelisk.clericRecruitmentCooldown;
+        clericRecruitmentCooldown = OuterLandsConfig.obelisk.reinforcementInterval;
         markDirty();
     }
 
@@ -435,7 +436,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
 
                 if (world.spawnEntity(cleric)) {
                     spawnCultistParticles(cleric);
-                    clericRecruitmentCooldown = OuterLandsConfig.obelisk.clericRecruitmentCooldown;
+                    clericRecruitmentCooldown = OuterLandsConfig.obelisk.reinforcementInterval;
                     markDirty();
                     return true;
                 }
@@ -498,7 +499,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
     private void spawnGuards() {
         AxisAlignedBB area = new AxisAlignedBB(pos).grow(24.0D, 16.0D, 24.0D);
 
-        if (world.getEntitiesWithinAABB(EntityCultist.class, area, EntityCultist::isEntityAlive).size() >= OuterLandsConfig.obelisk.cultistLimit) {
+        if (world.getEntitiesWithinAABB(EntityCultist.class, area, EntityCultist::isEntityAlive).size() >= CULTIST_LIMIT) {
             return;
         }
 
@@ -511,7 +512,8 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
 
             EntityCultist cultist;
 
-            if (world.rand.nextFloat() < OuterLandsConfig.obelisk.clericGuardChance) {
+            //TODO: Use ThaumicAPI to change this to pull from the CrimsonPortal spawn pool.
+            if (world.rand.nextFloat() < 0.2f) {
                 cultist = new EntityCultistCleric(world);
             } else {
                 cultist = new EntityCultistKnight(world);
