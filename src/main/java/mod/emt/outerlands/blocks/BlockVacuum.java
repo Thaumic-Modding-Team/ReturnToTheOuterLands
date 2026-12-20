@@ -5,6 +5,7 @@ import mod.emt.outerlands.client.fx.FXVacuumVortex;
 import mod.emt.outerlands.registry.ModBlocksOL;
 import mod.emt.outerlands.util.OLDamageSource;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.EnumPushReaction;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyInteger;
@@ -109,6 +110,32 @@ public class BlockVacuum extends Block {
     @Override
     public boolean isReplaceable(@NotNull IBlockAccess world, @NotNull BlockPos pos) {
         return true;
+    }
+
+    @Override
+    public boolean canEntityDestroy(@NotNull IBlockState state, @NotNull IBlockAccess world, @NotNull BlockPos pos, @NotNull Entity entity) {
+        return false;
+    }
+
+    @Override
+    public int getFireSpreadSpeed(@NotNull IBlockAccess world, @NotNull BlockPos pos, @NotNull EnumFacing face) {
+        return 0;
+    }
+
+    @Override
+    public int getFlammability(@NotNull IBlockAccess world, @NotNull BlockPos pos, @NotNull EnumFacing face) {
+        return 0;
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public @NotNull EnumPushReaction getPushReaction(@NotNull IBlockState state) {
+        return EnumPushReaction.IGNORE;
+    }
+
+    @Override
+    public boolean isFlammable(@NotNull IBlockAccess world, @NotNull BlockPos pos, @NotNull EnumFacing face) {
+        return false;
     }
 
     @Override

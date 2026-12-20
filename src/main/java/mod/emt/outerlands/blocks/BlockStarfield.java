@@ -1,15 +1,18 @@
 package mod.emt.outerlands.blocks;
 
+import com.google.common.base.Predicate;
 import mod.emt.outerlands.OuterLands;
 import mod.emt.outerlands.registry.ModBlocksOL;
 import mod.emt.outerlands.tiles.TileStarfield;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.EnumPushReaction;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumBlockRenderType;
@@ -65,6 +68,43 @@ public class BlockStarfield extends BlockStarfieldGlass {
     @Override
     public int damageDropped(IBlockState state) {
         return 0;
+    }
+
+    public boolean isReplaceable(@NotNull IBlockAccess world, @NotNull BlockPos pos) {
+        return false;
+    }
+
+    public boolean isReplaceableOreGen(@NotNull IBlockState state, @NotNull IBlockAccess world, @NotNull BlockPos pos, @NotNull Predicate<IBlockState> target) {
+        return false;
+    }
+
+    public boolean canBeReplacedByLeaves(@NotNull IBlockState state, @NotNull IBlockAccess world, @NotNull BlockPos pos) {
+        return false;
+    }
+
+    public boolean canEntityDestroy(@NotNull IBlockState state, @NotNull IBlockAccess world, @NotNull BlockPos pos, @NotNull Entity entity) {
+        return false;
+    }
+
+    @Override
+    public int getFireSpreadSpeed(@NotNull IBlockAccess world, @NotNull BlockPos pos, @NotNull EnumFacing face) {
+        return 0;
+    }
+
+    @Override
+    public int getFlammability(@NotNull IBlockAccess world, @NotNull BlockPos pos, @NotNull EnumFacing face) {
+        return 0;
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public @NotNull EnumPushReaction getPushReaction(@NotNull IBlockState state) {
+        return EnumPushReaction.IGNORE;
+    }
+
+    @Override
+    public boolean isFlammable(@NotNull IBlockAccess world, @NotNull BlockPos pos, @NotNull EnumFacing face) {
+        return false;
     }
 
     @Override
