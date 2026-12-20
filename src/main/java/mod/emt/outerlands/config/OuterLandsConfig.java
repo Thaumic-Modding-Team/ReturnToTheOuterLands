@@ -2,8 +2,12 @@ package mod.emt.outerlands.config;
 
 import mod.emt.outerlands.OuterLands;
 import net.minecraftforge.common.config.Config;
+import net.minecraftforge.common.config.ConfigManager;
+import net.minecraftforge.fml.client.event.ConfigChangedEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
-@Config(modid = OuterLands.MOD_ID)
+@Config(modid = OuterLands.MOD_ID, name = OuterLands.MOD_NAME)
 public final class OuterLandsConfig {
     @Config.LangKey("config.outerlands:obelisk")
     public static final ObeliskConfig obelisk = new ObeliskConfig();
@@ -117,6 +121,13 @@ public final class OuterLandsConfig {
         public int hilltopStonesWeight = 250;
     }
 
-    private OuterLandsConfig() {
+    @Mod.EventBusSubscriber(modid = OuterLands.MOD_ID)
+    public static class EventHandler {
+        @SubscribeEvent
+        public static void onConfigChanged(final ConfigChangedEvent.OnConfigChangedEvent event) {
+            if (event.getModID().equals(OuterLands.MOD_ID)) {
+                ConfigManager.sync(OuterLands.MOD_ID, Config.Type.INSTANCE);
+            }
+        }
     }
 }
