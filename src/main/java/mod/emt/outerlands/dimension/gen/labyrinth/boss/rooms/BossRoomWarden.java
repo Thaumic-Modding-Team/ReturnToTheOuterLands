@@ -6,7 +6,6 @@ import mod.emt.outerlands.registry.ModBlocksOL;
 import net.minecraft.block.BlockStairs;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -51,18 +50,14 @@ public final class BossRoomWarden extends BossRoomBase {
         BlockPos sanctuary = center.offset(forward, 8);
         generatePlatform(world, sanctuary, forward);
 
-        EntityLiving entity = createBoss(context);
-        if (!(entity instanceof EntityMob)) {
+        // Spawn Boss
+        EntityLiving boss = createBoss(context);
+
+        if (boss == null) {
             return false;
         }
 
-        EntityMob boss = (EntityMob) entity;
-
-        if (!spawnBoss(world, boss, sanctuary.up(2), lockPos, center)) {
-            return false;
-        }
-
-        return true;
+        return spawnBoss(world, boss, sanctuary.up(2), lockPos, center);
     }
 
     private static void generateObeliskLoot(World world, BlockPos pos) {

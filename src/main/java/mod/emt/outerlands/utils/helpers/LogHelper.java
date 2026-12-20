@@ -15,13 +15,13 @@ public final class LogHelper {
 
     public static void debug(Object obj) {
         if (isDebugEnabled()) {
-            LOG.info("[Outer Lands] [DEBUG] {}", obj);
+            LOG.info("[DEBUG] {}", obj);
         }
     }
 
     public static void debug(String message, Object... args) {
         if (isDebugEnabled()) {
-            LOG.info("[Outer Lands] [DEBUG] " + message, args);
+            LOG.info("[DEBUG] " + message, args);
         }
     }
 

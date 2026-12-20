@@ -5,7 +5,6 @@ import mod.emt.outerlands.dimension.gen.labyrinth.boss.BossRoomContext;
 import net.minecraft.block.BlockStairs;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -46,12 +45,13 @@ public final class BossRoomGolem extends BossRoomBase {
         // Central Platform
         generatePlatform(world, center, 2);
 
-        EntityLiving entity = createBoss(context);
-        if (!(entity instanceof EntityMob)) {
+        // Spawn Boss
+        EntityLiving boss = createBoss(context);
+
+        if (boss == null) {
             return false;
         }
 
-        EntityMob boss = (EntityMob) entity;
         return spawnBoss(world, boss, center.up(), lockPos, null);
     }
 

@@ -11,6 +11,8 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import thaumcraft.api.blocks.BlocksTC;
+import thaumcraft.common.entities.monster.boss.EntityCultistPortalGreater;
+import thaumcraft.common.entities.monster.cult.EntityCultistPortalLesser;
 import thaumcraft.common.tiles.misc.TileBanner;
 
 public final class BossRoomCrimson extends BossRoomBase {
@@ -34,22 +36,22 @@ public final class BossRoomCrimson extends BossRoomBase {
         generatePillarWalls(world, center);
         generateLoot(world, center);
 
+        // Spawn Boss
         EntityLiving boss = createBoss(context);
 
         if (boss == null) {
             return false;
         }
 
-        boss.setLocationAndAngles(center.getX() + 0.5D, center.getY(), center.getZ() + 0.5D, context.getEntranceYaw(), 0.0F);
-        boss.rotationYawHead = boss.rotationYaw;
-        boss.renderYawOffset = boss.rotationYaw;
-        boss.enablePersistence();
-
-        if (!world.spawnEntity(boss)) {
-            return false;
+        if (boss instanceof EntityCultistPortalLesser || boss instanceof EntityCultistPortalGreater) {
+            boss.setLocationAndAngles(center.getX() + 0.5D, center.getY(), center.getZ() + 0.5D, context.getEntranceYaw(), 0.0F);
+            boss.rotationYawHead = boss.rotationYaw;
+            boss.renderYawOffset = boss.rotationYaw;
+            boss.enablePersistence();
+            return world.spawnEntity(boss);
         }
 
-        return true;
+        return spawnBoss(world, boss, center, context.getLockPos(), null);
     }
 
     private static void generateFloor(BossRoomContext context) {

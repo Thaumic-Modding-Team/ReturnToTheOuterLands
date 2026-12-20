@@ -1,6 +1,7 @@
 package mod.emt.outerlands.config;
 
 import mod.emt.outerlands.OuterLands;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.common.config.Config;
 import net.minecraftforge.common.config.ConfigManager;
 import net.minecraftforge.fml.client.event.ConfigChangedEvent;
@@ -20,6 +21,39 @@ public final class OuterLandsConfig {
 
     @Config.LangKey("config.outerlands:structures")
     public static final StructuresConfig structures = new StructuresConfig();
+
+    public enum EnumBossRooms {
+        ELDRITCH_GOLEM,
+        ELDRITCH_WARDEN,
+        GENERIC,
+        GIANT_TAINTACLE,
+        GREATER_CRIMSON_PORTAL
+    }
+
+    public enum EnumColors {
+        BLACK(TextFormatting.BLACK),
+        DARK_BLUE(TextFormatting.DARK_BLUE),
+        DARK_GREEN(TextFormatting.DARK_GREEN),
+        DARK_AQUA(TextFormatting.DARK_AQUA),
+        DARK_RED(TextFormatting.DARK_RED),
+        DARK_PURPLE(TextFormatting.DARK_PURPLE),
+        GOLD(TextFormatting.GOLD),
+        GRAY(TextFormatting.GRAY),
+        DARK_GRAY(TextFormatting.DARK_GRAY),
+        BLUE(TextFormatting.BLUE),
+        GREEN(TextFormatting.GREEN),
+        AQUA(TextFormatting.AQUA),
+        RED(TextFormatting.RED),
+        LIGHT_PURPLE(TextFormatting.LIGHT_PURPLE),
+        YELLOW(TextFormatting.YELLOW),
+        WHITE(TextFormatting.WHITE);
+
+        public final TextFormatting formatting;
+
+        EnumColors(TextFormatting formatting) {
+            this.formatting = formatting;
+        }
+    }
 
     public static class DebugConfig {
         @Config.Name("[00] Enable Debug Logging")
@@ -52,6 +86,29 @@ public final class OuterLandsConfig {
         @Config.Comment({"Maximum size of a generated labyrinth. Larger maze sizes will increase the distance between", "Eldritch Obelisks in the Overworld."})
         @Config.RangeInt(min = 9, max = 127)
         public int maxMazeSize = 23;
+
+        @Config.RequiresMcRestart
+        @Config.Name("[05] Default Bosses")
+        @Config.Comment({
+                "Whether the default Outer Lands bosses (Eldritch Golem, Eldritch Warden, Giant Taintacle, and Greater Crimson Portal) should be included.",
+                "Disable this to use only the bosses defined in the custom boss room entry list."
+        })
+        public boolean includeDefaultBosses = true;
+
+        @Config.RequiresMcRestart
+        @Config.Name("[06] Custom Boss Room Entry List")
+        @Config.Comment({
+                "List of custom bosses that can generate in boss rooms.",
+                "Syntax: entity;room;color;translation",
+                "Entity is the registry ID of a mob from vanilla or another mod.",
+                "Available rooms: ELDRITCH_GOLEM, ELDRITCH_WARDEN, GENERIC, GIANT_TAINTACLE, GREATER_CRIMSON_PORTAL.",
+                "Available colors: BLACK, DARK_BLUE, DARK_GREEN, DARK_AQUA, DARK_RED, DARK_PURPLE, GOLD, GRAY, DARK_GRAY, BLUE, GREEN, AQUA, RED, LIGHT_PURPLE, YELLOW, WHITE.",
+                "Color is optional and defaults to WHITE.",
+                "Translation is optional and defaults to chat.outerlands:default_boss.",
+                "Entries with invalid entities, rooms, or colors will be ignored.",
+                "Example: minecraft:wither;GENERIC;DARK_PURPLE;chat.outerlands:boss_wither"
+        })
+        public String[] customBossRoomEntryList = new String[]{};
     }
 
     public static class ObeliskConfig {
@@ -67,7 +124,7 @@ public final class OuterLandsConfig {
 
         @Config.Name("[02] Cultist Reinforcement Timer")
         @Config.Comment({"The duration, in ticks, before another ritual cleric or cultist guard can spawn while the main four",
-                         "clerics are alive. Setting this value to 0 disables reinforcements."})
+                "clerics are alive. Setting this value to 0 disables reinforcements."})
         @Config.RangeInt(min = 0, max = 10000)
         public int reinforcementInterval = 400;
 

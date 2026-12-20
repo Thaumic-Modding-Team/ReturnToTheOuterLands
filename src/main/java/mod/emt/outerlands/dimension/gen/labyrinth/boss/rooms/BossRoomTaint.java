@@ -7,6 +7,7 @@ import java.util.Random;
 import mod.emt.outerlands.dimension.gen.labyrinth.boss.BossRoomBase;
 import mod.emt.outerlands.dimension.gen.labyrinth.boss.BossRoomContext;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.EntityLiving;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import thaumcraft.api.blocks.BlocksTC;
@@ -23,37 +24,50 @@ public final class BossRoomTaint extends BossRoomBase {
         BlockPos center = context.getCenter();
         IBlockState rock = BlocksTC.taintCrust.getDefaultState();
         IBlockState soil = BlocksTC.taintSoil.getDefaultState();
+        EntityLiving boss = createBoss(context);
+
+        if (boss == null) {
+            return false;
+        }
+
+        boolean taintacleEncounter = boss instanceof EntityTaintacleGiant;
         List<int[]> offsets = new ArrayList<>();
 
         offsets.add(new int[]{0, 0});
-        offsets.add(new int[]{3, 3});
-        offsets.add(new int[]{-3, 3});
-        offsets.add(new int[]{3, -3});
-        offsets.add(new int[]{-3, -3});
+
+        if (taintacleEncounter) {
+            offsets.add(new int[]{3, 3});
+            offsets.add(new int[]{-3, 3});
+            offsets.add(new int[]{3, -3});
+            offsets.add(new int[]{-3, -3});
+        }
 
         int bossCount = offsets.size();
-        for (int attempt = 0; attempt < 128 && offsets.size() < bossCount + 6; ++attempt) {
-            int x = random.nextInt(21) - 10;
-            int z = random.nextInt(21) - 10;
 
-            if (Math.abs(x) <= 5 && Math.abs(z) <= 5) {
-                continue;
-            }
+        if (taintacleEncounter) {
+            for (int attempt = 0; attempt < 128 && offsets.size() < bossCount + 6; ++attempt) {
+                int x = random.nextInt(21) - 10;
+                int z = random.nextInt(21) - 10;
 
-            boolean tooClose = false;
-
-            for (int[] offset : offsets) {
-                int dx = x - offset[0];
-                int dz = z - offset[1];
-
-                if (dx * dx + dz * dz < 16) {
-                    tooClose = true;
-                    break;
+                if (Math.abs(x) <= 5 && Math.abs(z) <= 5) {
+                    continue;
                 }
-            }
 
-            if (!tooClose) {
-                offsets.add(new int[]{x, z});
+                boolean tooClose = false;
+
+                for (int[] offset : offsets) {
+                    int dx = x - offset[0];
+                    int dz = z - offset[1];
+
+                    if (dx * dx + dz * dz < 16) {
+                        tooClose = true;
+                        break;
+                    }
+                }
+
+                if (!tooClose) {
+                    offsets.add(new int[]{x, z});
+                }
             }
         }
 
@@ -97,6 +111,13 @@ public final class BossRoomTaint extends BossRoomBase {
             }
         }
 
+        // Taintacles have their own special spawns, otherwise the boss spawns in the middle if it's from a custom entry
+        // Spawn Boss
+        if (!taintacleEncounter) {
+            return spawnBoss(world, boss, center, context.getLockPos(), null);
+        }
+
+        // Taintacle Encounter
         boolean pairA = random.nextBoolean();
         boolean pairB = random.nextBoolean();
         boolean[] giants = {true, pairA, !pairA, pairB, !pairB};
@@ -107,7 +128,7 @@ public final class BossRoomTaint extends BossRoomBase {
             BlockPos p = center.add(offset[0], 0, offset[1]);
             boolean bossTaintacle = i < bossCount;
             boolean giant = bossTaintacle && giants[i];
-            EntityTaintacle taintacle = giant ? new EntityTaintacleGiant(world) : new EntityTaintacle(world);
+            EntityTaintacle taintacle = i == 0 ? (EntityTaintacleGiant) boss : giant ? new EntityTaintacleGiant(world) : new EntityTaintacle(world);
             taintacle.setLocationAndAngles(p.getX() + 0.5D, p.getY(), p.getZ() + 0.5D, context.getEntranceYaw(), 0.0F);
             taintacle.onInitialSpawn(world.getDifficultyForLocation(p), null);
             taintacle.rotationYawHead = taintacle.rotationYaw;

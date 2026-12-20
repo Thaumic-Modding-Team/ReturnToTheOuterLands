@@ -5,16 +5,28 @@ import javax.annotation.Nullable;
 import mod.emt.outerlands.OuterLands;
 import mod.emt.outerlands.dimension.gen.labyrinth.GenCommon;
 import net.minecraft.block.Block;
+import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import thaumcraft.api.blocks.BlocksTC;
 import thecodex6824.thaumicaugmentation.api.TABlocks;
 import thecodex6824.thaumicaugmentation.api.block.property.IUrnType;
 
-public abstract class BossRoomBase extends GenCommon {
-    public abstract boolean generate(BossRoomContext context);
+public class BossRoomBase extends GenCommon {
+    public boolean generate(BossRoomContext context) {
+        World world = context.getWorld();
+        BlockPos center = context.getCenter();
+
+        // Spawn Boss
+        EntityLiving boss = createBoss(context);
+
+        if (boss == null) {
+            return false;
+        }
+
+        return spawnBoss(world, boss, center, context.getLockPos(), null);
+    }
 
     @Nullable
     protected static EntityLiving createBoss(BossRoomContext context) {
@@ -67,7 +79,7 @@ public abstract class BossRoomBase extends GenCommon {
         world.setBlockState(pos, TABlocks.URN.getDefaultState().withProperty(IUrnType.URN_TYPE, type), 2);
     }
 
-    protected static boolean spawnBoss(World world, EntityMob boss, BlockPos spawnPos, BlockPos lockPos, @Nullable BlockPos home) {
+    protected static boolean spawnBoss(World world, EntityLiving boss, BlockPos spawnPos, BlockPos lockPos, @Nullable BlockPos home) {
         double x = spawnPos.getX() + 0.5D;
         double y = spawnPos.getY();
         double z = spawnPos.getZ() + 0.5D;
@@ -83,8 +95,8 @@ public abstract class BossRoomBase extends GenCommon {
         boss.renderYawOffset = boss.rotationYaw;
         boss.onInitialSpawn(world.getDifficultyForLocation(spawnPos), null);
 
-        if (home != null) {
-            boss.setHomePosAndDistance(home, 32);
+        if (home != null && boss instanceof EntityCreature) {
+            ((EntityCreature) boss).setHomePosAndDistance(home, 32);
         }
 
         boss.enablePersistence();
