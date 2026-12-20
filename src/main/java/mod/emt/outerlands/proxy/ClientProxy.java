@@ -38,7 +38,7 @@ public class ClientProxy extends CommonProxy {
         if (!handler.isSoundPlaying(soundVacuum) && soundVacuum.isValidSource()) {
             //TODO: Sporadic crash caused by this method call
             try {
-                handler.playSound(soundVacuum);
+                //handler.playSound(soundVacuum);
             } catch (Exception ignored) {}
         }
     }
