@@ -6,6 +6,7 @@ import mod.emt.outerlands.entity.IRitualCleric;
 import mod.emt.outerlands.network.PacketHandler;
 import mod.emt.outerlands.network.packets.PacketFXCultistPortal;
 import mod.emt.outerlands.registry.ModSoundsOL;
+import mod.emt.outerlands.utils.helpers.LogHelper;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
@@ -314,11 +315,9 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         int w = 15 + world.rand.nextInt(8) * 2;
         int h = 15 + world.rand.nextInt(8) * 2;
 
-        System.out.println("[Outer Lands] Generating labyrinth from altar");
-        System.out.println("[Outer Lands] Entrance chunk: " + chunkX + ", " + chunkZ);
-        System.out.println("[Outer Lands] Maze dimensions: " + w + " x " + h);
+        LogHelper.debug("Generating labyrinth from altar at chunk {}, {} with dimensions {} x {}", chunkX, chunkZ, w, h);
         boolean generated = MazeHandler.generateMaze(world, chunkX, chunkZ, w, h, world.rand.nextLong());
-        System.out.println("[Outer Lands] Labyrinth generation result: " + generated);
+        LogHelper.debug("Labyrinth generation at chunk {}, {} result: {}", chunkX, chunkZ, generated);
         return generated;
     }
 

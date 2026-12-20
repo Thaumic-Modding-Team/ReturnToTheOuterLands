@@ -20,6 +20,12 @@ chat.outerlands:eldritch_lock_error=Unable to locate the boss chamber.
 chat.outerlands:eldritch_lock_peaceful=The eldritch lock remains dormant.
 chat.outerlands:insufficient_impetus=The Impetus Conductor lacks sufficient energy to open the portal.
 
+# Config
+config.outerlands:debug=Debug
+config.outerlands:obelisk=Obelisk
+config.outerlands:settings=Settings
+config.outerlands:structures=Structures
+
 # Death Messages
 death.attack.outerlands_black_hole=%1$s experienced spaghettification.
 

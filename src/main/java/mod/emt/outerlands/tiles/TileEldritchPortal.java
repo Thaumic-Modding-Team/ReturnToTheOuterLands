@@ -3,6 +3,7 @@ package mod.emt.outerlands.tiles;
 import mod.emt.outerlands.dimension.TeleporterOuterLands;
 import mod.emt.outerlands.dimension.gen.labyrinth.MazeHandler;
 import mod.emt.outerlands.registry.ModDimensionsOL;
+import mod.emt.outerlands.utils.helpers.LogHelper;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
@@ -91,7 +92,6 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
         }
     }
 
-    // TODO: Remove debug prints when finalized (or add checks for dev environments)
     public boolean teleportPlayer(EntityPlayerMP player) {
         if (world == null || world.isRemote || !isFullyOpen()) {
             return false;
@@ -119,6 +119,7 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
         WorldServer destinationWorld = server.getWorld(destinationDimension);
 
         if (destinationWorld == null) {
+            LogHelper.debug("Destination dimension {} is unavailable", destinationDimension);
             return false;
         }
 
@@ -126,7 +127,7 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
 
         if (entering) {
             if (!MazeHandler.hasEntrance(world, chunkX, chunkZ)) {
-                System.out.println("[Outer Lands] No registered labyrinth entrance");
+                LogHelper.debug("No registered labyrinth entrance at chunk {}, {}", chunkX, chunkZ);
                 return false;
             }
 
@@ -140,14 +141,14 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
         }
 
         if (destinationPortal == null) {
-            System.out.println("[Outer Lands] Destination portal not found in dimension " + destinationDimension + " at chunk " + chunkX + ", " + chunkZ);
+            LogHelper.debug("Destination portal not found in dimension {} at chunk {}, {}", destinationDimension, chunkX, chunkZ);
             return false;
         }
 
         BlockPos arrival = TeleporterOuterLands.findArrivalPosition(destinationWorld, destinationPortal, player);
 
         if (arrival == null) {
-            System.out.println("[Outer Lands] No valid arrival position");
+            LogHelper.debug("No valid arrival position for portal at {} in dimension {}", destinationPortal, destinationDimension);
             return false;
         }
 
@@ -155,6 +156,7 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
         player.changeDimension(destinationDimension, new TeleporterOuterLands(arrival));
 
         if (player.dimension != destinationDimension) {
+            LogHelper.debug("Failed to teleport player {} to dimension {}", player.getName(), destinationDimension);
             return false;
         }
 
@@ -165,6 +167,7 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
             player.getEntityData().removeTag(RETURN_PORTAL_TAG);
         }
 
+        LogHelper.debug("Teleported player {} from dimension {} to dimension {} at {}", player.getName(), dimension, destinationDimension, arrival);
         return true;
     }
 

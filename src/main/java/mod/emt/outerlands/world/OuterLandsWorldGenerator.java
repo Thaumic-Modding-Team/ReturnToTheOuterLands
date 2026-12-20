@@ -86,7 +86,7 @@ public class OuterLandsWorldGenerator implements IWorldGenerator {
         double dx = (double) x - spawn.getX();
         double dz = (double) z - spawn.getZ();
 
-        if (dx * dx + dz * dz < 200 * 200) { // TODO: Min spawn distance config option
+        if (dx * dx + dz * dz < OuterLandsConfig.structures.spawnDistance * OuterLandsConfig.structures.spawnDistance) {
             return null;
         }
 

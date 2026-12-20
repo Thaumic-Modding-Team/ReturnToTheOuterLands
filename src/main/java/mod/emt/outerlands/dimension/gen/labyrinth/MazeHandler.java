@@ -4,6 +4,7 @@ import mod.emt.outerlands.dimension.gen.labyrinth.boss.BossRoomRegistry;
 import mod.emt.outerlands.dimension.gen.labyrinth.boss.GenBossChamber;
 import mod.emt.outerlands.registry.ModDimensionsOL;
 import mod.emt.outerlands.tiles.TileEldritchPortal;
+import mod.emt.outerlands.utils.helpers.LogHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -92,12 +93,12 @@ public final class MazeHandler {
         }
 
         if (getFromHashMap(world, new CellLoc(chunkX, chunkZ)) != null) {
-            System.out.println("[Outer Lands] Entrance overlaps an existing labyrinth");
+            LogHelper.debug("Entrance at chunk {}, {} overlaps an existing labyrinth", chunkX, chunkZ);
             return false;
         }
 
         if (BossRoomRegistry.size() == 0) {
-            System.out.println("[Outer Lands] No boss rooms have been registered");
+            LogHelper.error("No boss rooms have been registered");
             return false;
         }
 
@@ -106,12 +107,12 @@ public final class MazeHandler {
         Map<CellLoc, Short> blueprint = task.getBlueprint();
 
         if (blueprint == null || blueprint.isEmpty()) {
-            System.out.println("[Outer Lands] Failed to generate labyrinth blueprint");
+            LogHelper.debug("Failed to generate labyrinth blueprint at chunk {}, {} with dimensions {} x {}", chunkX, chunkZ, w, h);
             return false;
         }
 
         if (!publishMaze(world, chunkX, chunkZ, blueprint)) {
-            System.out.println("[Outer Lands] Labyrinth blueprint rejected");
+            LogHelper.debug("Labyrinth blueprint rejected at chunk {}, {}", chunkX, chunkZ);
             return false;
         }
 
@@ -139,7 +140,7 @@ public final class MazeHandler {
                     CellLoc adjacent = new CellLoc(loc.x + dx, loc.z + dz);
 
                     if (labyrinth.containsKey(adjacent)) {
-                        System.out.println("[Outer Lands] Labyrinth overlap at " + adjacent);
+                        LogHelper.debug("Labyrinth overlap at chunk {}, {}", adjacent.x, adjacent.z);
                         return false;
                     }
                 }
@@ -154,8 +155,7 @@ public final class MazeHandler {
         labyrinth.putAll(blueprint);
         data.registerBossAssignments(assignments);
         data.markDirty();
-        System.out.println("[Outer Lands] Labyrinth registered at " + chunkX + ", " + chunkZ);
-        System.out.println("[Outer Lands] Registered cells: " + blueprint.size());
+        LogHelper.debug("Labyrinth registered at chunk {}, {} with {} cells and {} boss assignments", chunkX, chunkZ, blueprint.size(), assignments.size());
         return true;
     }
 

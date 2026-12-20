@@ -9,6 +9,9 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 @Config(modid = OuterLands.MOD_ID, name = OuterLands.MOD_NAME)
 public final class OuterLandsConfig {
+    @Config.LangKey("config.outerlands:debug")
+    public static final DebugConfig debug = new DebugConfig();
+
     @Config.LangKey("config.outerlands:obelisk")
     public static final ObeliskConfig obelisk = new ObeliskConfig();
 
@@ -17,6 +20,12 @@ public final class OuterLandsConfig {
 
     @Config.LangKey("config.outerlands:structures")
     public static final StructuresConfig structures = new StructuresConfig();
+
+    public static class DebugConfig {
+        @Config.Name("Enable Debug Logging")
+        @Config.Comment("Prints debug messages to the log, mainly useful for testing purposes.")
+        public boolean enableDebugLogging = false;
+    }
 
     public static class DimensionSettingsConfig {
         @Config.RequiresMcRestart
@@ -37,13 +46,13 @@ public final class OuterLandsConfig {
         public int minBossRooms = 4;
 
         @Config.Name("Maximum Maze Size")
-        @Config.Comment("Maximum size of a generated obelisk maze.")
-        @Config.RangeInt(min = 3, max = 127)
+        @Config.Comment("Maximum size of a generated labyrinth.")
+        @Config.RangeInt(min = 9, max = 127)
         public int maxMazeSize = 23;
 
         @Config.Name("Minimum Maze Size")
-        @Config.Comment("Minimum size of a generated obelisk maze.")
-        @Config.RangeInt(min = 3, max = 127)
+        @Config.Comment("Minimum size of a generated labyrinth.")
+        @Config.RangeInt(min = 9, max = 127)
         public int minMazeSize = 13;
     }
 
@@ -119,6 +128,11 @@ public final class OuterLandsConfig {
         @Config.Comment({"1 in X chance per chunk to attempt generation.", "Lower values increase generation frequency.", "Set to 0 to disable generation."})
         @Config.RangeInt(min = 0)
         public int hilltopStonesWeight = 250;
+
+        @Config.Name("Spawn Distance")
+        @Config.Comment("The distance (by blocks) from world spawn for structures to start generating.")
+        @Config.RangeInt(min = 0)
+        public int spawnDistance = 200;
     }
 
     @Mod.EventBusSubscriber(modid = OuterLands.MOD_ID)

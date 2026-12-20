@@ -2,6 +2,7 @@ package mod.emt.outerlands.blocks;
 
 import mod.emt.outerlands.OuterLands;
 import mod.emt.outerlands.tiles.TileEldritchPortal;
+import mod.emt.outerlands.utils.helpers.LogHelper;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockFaceShape;
@@ -124,13 +125,11 @@ public class BlockEldritchPortal extends Block {
         TileEldritchPortal portal = (TileEldritchPortal) tile;
 
         if (!world.isRemote && player instanceof EntityPlayerMP) {
-            System.out.println("[Outer Lands] Portal Right-Clicked");
-            System.out.println("[Outer Lands] Open: " + portal.isOpen());
-            System.out.println("[Outer Lands] Open Ticks: " + portal.getOpenTicks());
+            LogHelper.debug("Portal right-clicked at {} by {} (open: {}, open ticks: {})", pos, player.getName(), portal.isOpen(), portal.getOpenTicks());
 
             if (portal.isFullyOpen()) {
                 boolean success = portal.teleportPlayer((EntityPlayerMP) player);
-                System.out.println("[Outer Lands] Teleport Result: " + success);
+                LogHelper.debug("Teleport result: {}", success);
             }
         }
 
