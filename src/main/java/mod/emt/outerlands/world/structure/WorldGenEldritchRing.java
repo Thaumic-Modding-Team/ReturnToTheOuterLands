@@ -11,6 +11,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.DimensionType;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenerator;
 import org.jetbrains.annotations.NotNull;
@@ -55,7 +56,7 @@ public class WorldGenEldritchRing extends WorldGenerator {
     }
 
     public GenerationResult generateWithResult(World world, Random random, BlockPos pos) {
-        if (world.isRemote || world.provider.getDimension() != 0) {
+        if (world.isRemote || world.provider.getDimension() != DimensionType.OVERWORLD.getId()) {
             return GenerationResult.INVALID_TERRAIN;
         }
 

@@ -11,6 +11,7 @@ import net.minecraft.tileentity.TileEntityMobSpawner;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.DimensionType;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenerator;
 import net.minecraft.world.storage.loot.LootTableList;
@@ -37,7 +38,7 @@ public class WorldGenHilltopStones extends WorldGenerator {
 
     @Override
     public boolean generate(World world, @NotNull Random random, @NotNull BlockPos pos) {
-        if (world.isRemote || world.provider.getDimension() != 0) {
+        if (world.isRemote || world.provider.getDimension() != DimensionType.OVERWORLD.getId()) {
             return false;
         }
 

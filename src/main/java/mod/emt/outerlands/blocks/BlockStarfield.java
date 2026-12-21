@@ -3,6 +3,7 @@ package mod.emt.outerlands.blocks;
 import com.google.common.base.Predicate;
 import mod.emt.outerlands.OuterLands;
 import mod.emt.outerlands.registry.ModBlocksOL;
+import mod.emt.outerlands.registry.ModDimensionsOL;
 import mod.emt.outerlands.tiles.TileStarfield;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.EnumPushReaction;
@@ -242,7 +243,7 @@ public class BlockStarfield extends BlockStarfieldGlass {
      */
     @SuppressWarnings("deprecation")
     public void checkExposure(World world, BlockPos pos) {
-        if (world.isRemote || world.provider.getDimension() != 43 || !world.isBlockLoaded(pos) || world.getBlockState(pos).getBlock() != this) {
+        if (world.isRemote || world.provider.getDimension() !=  ModDimensionsOL.OUTER_LANDS.getId() || !world.isBlockLoaded(pos) || world.getBlockState(pos).getBlock() != this) {
             return;
         }
 

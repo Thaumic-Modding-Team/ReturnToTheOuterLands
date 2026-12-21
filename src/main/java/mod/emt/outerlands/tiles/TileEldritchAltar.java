@@ -33,6 +33,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
+import net.minecraft.world.DimensionType;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
@@ -322,7 +323,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
     }
 
     public boolean checkForMaze() {
-        if (world == null || world.isRemote || world.provider.getDimension() != 0) {
+        if (world == null || world.isRemote || world.provider.getDimension() != DimensionType.OVERWORLD.getId()) {
             return false;
         }
 
@@ -830,7 +831,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
     public void onLoad() {
         super.onLoad();
 
-        if (world != null && !world.isRemote && world.provider.getDimension() == 0) {
+        if (world != null && !world.isRemote && world.provider.getDimension() == DimensionType.OVERWORLD.getId()) {
             WorldHelper.setStructurePosition(world, pos, WorldSavedDataOL.ELDRITCH_ALTAR);
         }
     }

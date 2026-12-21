@@ -6,6 +6,7 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.DimensionType;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenerator;
 import org.jetbrains.annotations.NotNull;
@@ -17,7 +18,7 @@ public class WorldGenEldritchTotem extends WorldGenerator {
 
     @Override
     public boolean generate(World world, @NotNull Random random, @NotNull BlockPos pos) {
-        if (world.isRemote || world.provider.getDimension() != 0) {
+        if (world.isRemote || world.provider.getDimension() != DimensionType.OVERWORLD.getId()) {
             return false;
         }
 

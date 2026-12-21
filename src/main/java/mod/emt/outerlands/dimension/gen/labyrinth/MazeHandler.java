@@ -7,6 +7,7 @@ import mod.emt.outerlands.tiles.TileEldritchPortal;
 import mod.emt.outerlands.utils.helpers.LogHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.DimensionType;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.chunk.Chunk;
@@ -80,7 +81,7 @@ public final class MazeHandler {
     }
 
     public static boolean generateMaze(World world, int chunkX, int chunkZ, int w, int h, long seed) {
-        if (world.isRemote || world.provider.getDimension() != 0) {
+        if (world.isRemote || world.provider.getDimension() != DimensionType.OVERWORLD.getId()) {
             return false;
         }
 
