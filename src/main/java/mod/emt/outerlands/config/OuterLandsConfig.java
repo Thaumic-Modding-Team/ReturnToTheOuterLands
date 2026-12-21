@@ -117,35 +117,40 @@ public final class OuterLandsConfig {
         @Config.RangeInt(min = 0, max = 200)
         public int impetusCost = 30;
 
-        @Config.Name("[01] Crimson Cult Chance")
+        @Config.Name("[01] Sinister Lodestone Search Range")
+        @Config.Comment("The search range of the Sinister Lodestone when looking for obelisks in the Overworld and exit portals in The Outer Lands.")
+        @Config.RangeDouble(min = 1.0D, max = 1000.0D)
+        public double lodestoneSearchRange = 256.0D;
+
+        @Config.Name("[02] Crimson Cult Chance")
         @Config.Comment("Chance for a generated Eldritch altar to be occupied by the Crimson Cult.")
         @Config.RangeDouble(min = 0.0D, max = 1.0D)
         public double crimsonCultChance = 0.25D;
 
-        @Config.Name("[02] Cultist Reinforcement Timer")
+        @Config.Name("[03] Cultist Reinforcement Timer")
         @Config.Comment({"The duration, in ticks, before another ritual cleric or cultist guard can spawn while the main four",
                 "clerics are alive. Setting this value to 0 disables reinforcements."})
         @Config.RangeInt(min = 0, max = 10000)
         public int reinforcementInterval = 400;
 
-        @Config.Name("[03] Lesser Portal Count")
+        @Config.Name("[04] Lesser Portal Count")
         @Config.Comment({"The number of lesser Crimson Cult portals spawn when the altar ritual is completed on a taken over obelisk.", "Set to 0 to disable lesser portal spawning."})
         @Config.RangeInt(min = 0, max = 32)
         public int lesserPortalCount = 4;
 
         //TODO: Add invasion chance to the portal spawn
-        @Config.Name("[04] Eldritch Invasion Chance")
+        @Config.Name("[05] Eldritch Invasion Chance")
         @Config.Comment("The chance Eldritch Guardians will spawn when activating a portal not controlled by the Crimson Cult.")
         @Config.RangeDouble(min = 0, max = 1.0)
         public double invasionChance = 0.5;
 
         //TODO: Make the first summon spawn 2-3 guardians with reinforcements coming on at a time after that
-        @Config.Name("[05] Eldritch Guardian Limit")
+        @Config.Name("[06] Eldritch Guardian Limit")
         @Config.Comment("Maximum number of nearby Eldritch Guardians before spawning stops.")
         @Config.RangeInt(min = 1, max = 32)
         public int guardianLimit = 4;
 
-        @Config.Name("[06] Eldritch Guardian Spawn Interval")
+        @Config.Name("[07] Eldritch Guardian Spawn Interval")
         @Config.Comment({"Interval between Eldritch Guardian spawning while an invasion is occurring and the portal is active."})
         @Config.RangeInt(min = 0, max = 10000)
         public int guardianSpawnInterval = 600;
