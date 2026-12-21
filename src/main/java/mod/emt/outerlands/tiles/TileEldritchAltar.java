@@ -1,5 +1,7 @@
 package mod.emt.outerlands.tiles;
 
+import com.invadermonky.thaumicapi.api.ThaumicAPI;
+import com.invadermonky.thaumicapi.api.entity.EnumPortalType;
 import mod.emt.outerlands.config.OuterLandsConfig;
 import mod.emt.outerlands.dimension.gen.labyrinth.MazeHandler;
 import mod.emt.outerlands.entity.IRitualCleric;
@@ -11,6 +13,7 @@ import mod.emt.outerlands.utils.world.WorldSavedDataOL;
 import mod.emt.outerlands.utils.helpers.LogHelper;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -37,7 +40,6 @@ import org.jetbrains.annotations.NotNull;
 import thaumcraft.api.casters.IInteractWithCaster;
 import thaumcraft.common.entities.monster.cult.EntityCultist;
 import thaumcraft.common.entities.monster.cult.EntityCultistCleric;
-import thaumcraft.common.entities.monster.cult.EntityCultistKnight;
 import thaumcraft.common.entities.monster.cult.EntityCultistPortalLesser;
 import thecodex6824.thaumicaugmentation.api.TASounds;
 import thecodex6824.thaumicaugmentation.api.augment.AugmentAPI;
@@ -528,33 +530,30 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
                 continue;
             }
 
-            EntityCultist cultist;
+            EntityLivingBase cultist = ThaumicAPI.getCultistPortalRegistry().getWeightedPortalSpawn(EnumPortalType.LESSER, this.world);
+            if(cultist != null) {
+                cultist.setPosition(target.getX() + 0.5D, target.getY(), target.getZ() + 0.5D);
 
-            //TODO: Use ThaumicAPI to change this to pull from the CrimsonPortal spawn pool.
-            if (world.rand.nextFloat() < 0.2f) {
-                cultist = new EntityCultistCleric(world);
-            } else {
-                cultist = new EntityCultistKnight(world);
-            }
+                if (!canSpawnAt(cultist)) {
+                    continue;
+                }
 
-            cultist.setPosition(target.getX() + 0.5D, target.getY(), target.getZ() + 0.5D);
+                if (cultist instanceof EntityLiving)
+                    ((EntityLiving) cultist).onInitialSpawn(world.getDifficultyForLocation(target), null);
 
-            if (!canSpawnAt(cultist)) {
-                continue;
-            }
+                if (cultist instanceof EntityCreature)
+                    ((EntityCreature) cultist).setHomePosAndDistance(pos, 16);
 
-            cultist.onInitialSpawn(world.getDifficultyForLocation(target), null);
-            cultist.setHomePosAndDistance(pos, 16);
+                if (cultist instanceof EntityCultistCleric) {
+                    EntityCultistCleric cleric = (EntityCultistCleric) cultist;
+                    cleric.setIsRitualist(false);
+                    ((IRitualCleric) cleric).outerlands$setRitualPosition(null);
+                }
 
-            if (cultist instanceof EntityCultistCleric) {
-                EntityCultistCleric cleric = (EntityCultistCleric) cultist;
-                cleric.setIsRitualist(false);
-                ((IRitualCleric) cleric).outerlands$setRitualPosition(null);
-            }
-
-            if (world.spawnEntity(cultist)) {
-                spawnCultistParticles(cultist);
-                return;
+                if (world.spawnEntity(cultist)) {
+                    spawnCultistParticles(cultist);
+                    return;
+                }
             }
         }
     }
@@ -717,7 +716,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         return target.getY() > 0 && target.getY() < world.getHeight() && world.isBlockLoaded(target) && world.isBlockLoaded(target.down()) && world.getBlockState(target.down()).isSideSolid(world, target.down(), EnumFacing.UP);
     }
 
-    private boolean canSpawnAt(EntityLiving entity) {
+    private boolean canSpawnAt(EntityLivingBase entity) {
         AxisAlignedBB bounds = entity.getEntityBoundingBox();
         BlockPos min = new BlockPos(bounds.minX, bounds.minY, bounds.minZ);
         BlockPos max = new BlockPos(bounds.maxX, bounds.maxY, bounds.maxZ);
