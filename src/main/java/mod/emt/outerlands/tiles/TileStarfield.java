@@ -29,23 +29,25 @@ public class TileStarfield extends TileStarfieldGlass implements ITickable {
         if (!this.world.isRemote) {
             long time = this.world.getTotalWorldTime();
 
-            if (!this.isPlaying) {
-                this.isPlaying = true;
-                this.startTime = time;
-            }
+            if (!this.isPlaying || time - this.startTime >= 200L) {
+                if (this.world.playerEntities.stream().noneMatch(player -> player.isEntityAlive() && player.getDistanceSq(this.pos.getX() + 0.5D, this.pos.getY() + 0.5D, this.pos.getZ() + 0.5D) <= 16.0D * 16.0D)) {
+                    return;
+                }
 
-            if ((time - this.startTime) % 200L == 0) {
                 Map<BlockPos, Long> cooldown = SOUND_COOLDOWN.computeIfAbsent(this.world, world -> new HashMap<>());
                 cooldown.entrySet().removeIf(entry -> time - entry.getValue() >= 200L);
 
                 for (BlockPos soundPos : cooldown.keySet()) {
-                    if (soundPos.distanceSq(this.pos) <= 8 * 8) {
+                    if (soundPos.distanceSq(this.pos) <= 16 * 16) {
                         return;
                     }
                 }
 
-                this.world.playSound(null, this.pos, TASounds.RIFT_MOVER_OUTPUT_LOOP, SoundCategory.BLOCKS, 0.5F, 1.0F);
+                this.world.playSound(null, this.pos, TASounds.RIFT_MOVER_OUTPUT_LOOP, SoundCategory.BLOCKS, 1.0F, 1.0F);
                 cooldown.put(this.pos.toImmutable(), time);
+
+                this.isPlaying = true;
+                this.startTime = time;
             }
         }
     }
