@@ -72,6 +72,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
     private boolean spawner;
     private boolean spawnedClerics;
     private boolean ritualCompleted;
+    private boolean guardianInvasion;
 
     private byte spawnType = SPAWN_TYPE_ELDRITCH;
     private byte eyes;
@@ -157,7 +158,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
 
         boolean crimsonPhase = isCrimsonPhase();
 
-        if (!crimsonPhase && !isPortalOpen()) {
+        if (!crimsonPhase && (!isPortalOpen() || !guardianInvasion)) {
             counter = 0;
             return;
         }
@@ -171,7 +172,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
 
         int interval = crimsonPhase ? OuterLandsConfig.obelisk.reinforcementInterval : OuterLandsConfig.obelisk.guardianSpawnInterval;
 
-        if (++counter < interval) {
+        if (interval <= 0 || ++counter < interval) {
             return;
         }
 
@@ -218,7 +219,9 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
 
         if (portal.isOpen()) {
             portal.setOpen(false);
+            guardianInvasion = false;
             counter = 0;
+            markDirty();
             world.playSound(null, pos, ModSoundsOL.PORTAL_OPEN.getSoundEvent(), SoundCategory.BLOCKS, 1.0F, 0.7F);
             return true;
         }
@@ -295,9 +298,22 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         ((TileEldritchPortal) tile).setOpen(true);
         counter = 0;
         world.playSound(null, pos, ModSoundsOL.PORTAL_OPEN.getSoundEvent(), SoundCategory.BLOCKS, 1.0F, 1.0F);
+        guardianInvasion = false;
 
         if (isCrimsonPhase()) {
             completeRitual();
+        } else {
+            guardianInvasion = isSpawner() && world.getDifficulty() != EnumDifficulty.PEACEFUL && world.rand.nextDouble() < OuterLandsConfig.obelisk.invasionChance;
+
+            if (guardianInvasion) {
+                int min = Math.min(OuterLandsConfig.obelisk.minInitialGuardians, OuterLandsConfig.obelisk.guardianLimit);
+                int max = MathHelper.clamp(OuterLandsConfig.obelisk.maxInitialGuardians, min, OuterLandsConfig.obelisk.guardianLimit);
+                int count = MathHelper.getInt(world.rand, min, max);
+
+                for (int i = 0; i < count; i++) {
+                    spawnGuardian();
+                }
+            }
         }
 
         sync();
@@ -657,29 +673,36 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
     }
 
     private void spawnGuardian() {
-        AxisAlignedBB area = new AxisAlignedBB(pos).grow(24.0D, 16.0D, 24.0D);
+        if (!guardianInvasion) {
+            return;
+        }
 
+        AxisAlignedBB area = new AxisAlignedBB(pos).grow(24.0D, 16.0D, 24.0D);
         if (world.getEntitiesWithinAABB(EntityTAEldritchGuardian.class, area, EntityTAEldritchGuardian::isEntityAlive).size() >= OuterLandsConfig.obelisk.guardianLimit) {
             return;
         }
 
-        BlockPos target = getRandomSpawnPosition();
-        if (!hasSolidGround(target)) {
-            return;
-        }
+        for (int attempt = 0; attempt < 8; attempt++) {
+            BlockPos target = getRandomSpawnPosition();
 
-        EntityTAEldritchGuardian guardian = new EntityTAEldritchGuardian(world);
-        guardian.setPosition(target.getX(), target.getY(), target.getZ());
+            if (!hasSolidGround(target)) {
+                continue;
+            }
 
-        if (!canSpawnAt(guardian) || !guardian.getCanSpawnHere()) {
-            return;
-        }
+            EntityTAEldritchGuardian guardian = new EntityTAEldritchGuardian(world);
+            guardian.setPosition(target.getX() + 0.5D, target.getY(), target.getZ() + 0.5D);
 
-        guardian.onInitialSpawn(world.getDifficultyForLocation(pos), null);
-        guardian.setHomePosAndDistance(pos, 16);
+            if (!canSpawnAt(guardian)) {
+                continue;
+            }
 
-        if (world.spawnEntity(guardian)) {
-            guardian.spawnExplosionParticle();
+            guardian.onInitialSpawn(world.getDifficultyForLocation(target), null);
+            guardian.setHomePosAndDistance(pos, 16);
+
+            if (world.spawnEntity(guardian)) {
+                guardian.spawnExplosionParticle();
+                return;
+            }
         }
     }
 
@@ -749,6 +772,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         compound.setBoolean("spawner", spawner);
         compound.setByte("spawntype", spawnType);
         compound.setBoolean("ritualCompleted", ritualCompleted);
+        compound.setBoolean("guardianInvasion", guardianInvasion);
         compound.setInteger("clericRecruitmentCooldown", clericRecruitmentCooldown);
         return compound;
     }
@@ -771,6 +795,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         }
 
         ritualCompleted = compound.getBoolean("ritualCompleted");
+        guardianInvasion = compound.getBoolean("guardianInvasion");
         clericRecruitmentCooldown = Math.max(0, compound.getInteger("clericRecruitmentCooldown"));
 
         if (ritualCompleted) {

@@ -134,17 +134,15 @@ public final class OuterLandsConfig {
         public int reinforcementInterval = 400;
 
         @Config.Name("[04] Lesser Portal Count")
-        @Config.Comment({"The number of lesser Crimson Cult portals spawn when the altar ritual is completed on a taken over obelisk.", "Set to 0 to disable lesser portal spawning."})
+        @Config.Comment({"The number of lesser Crimson Cult portals to spawn when the altar ritual is completed on a taken over obelisk.", "Set to 0 to disable lesser portal spawning."})
         @Config.RangeInt(min = 0, max = 32)
         public int lesserPortalCount = 4;
 
-        //TODO: Add invasion chance to the portal spawn
         @Config.Name("[05] Eldritch Invasion Chance")
         @Config.Comment("The chance Eldritch Guardians will spawn when activating a portal not controlled by the Crimson Cult.")
         @Config.RangeDouble(min = 0, max = 1.0)
         public double invasionChance = 0.5;
 
-        //TODO: Make the first summon spawn 2-3 guardians with reinforcements coming on at a time after that
         @Config.Name("[06] Eldritch Guardian Limit")
         @Config.Comment("Maximum number of nearby Eldritch Guardians before spawning stops.")
         @Config.RangeInt(min = 1, max = 32)
@@ -153,7 +151,17 @@ public final class OuterLandsConfig {
         @Config.Name("[07] Eldritch Guardian Spawn Interval")
         @Config.Comment({"Interval between Eldritch Guardian spawning while an invasion is occurring and the portal is active."})
         @Config.RangeInt(min = 0, max = 10000)
-        public int guardianSpawnInterval = 600;
+        public int guardianSpawnInterval = 400;
+
+        @Config.Name("[08] Minimum Eldritch Guardian Count")
+        @Config.Comment("Minimum number of Eldritch Guardians to spawn when an invasion begins.")
+        @Config.RangeInt(min = 0, max = 32)
+        public int minInitialGuardians = 4;
+
+        @Config.Name("[09] Maximum Eldritch Guardian Count")
+        @Config.Comment("Maximum number of Eldritch Guardians to spawn when an invasion begins.")
+        @Config.RangeInt(min = 0, max = 32)
+        public int maxInitialGuardians = 4;
     }
 
     public static class StructuresConfig {
