@@ -22,7 +22,7 @@ public class OuterLands {
     public static final String MOD_NAME = Tags.MOD_NAME;
     public static final String MOD_VERSION = Tags.VERSION;
     public static final String DEPENDENCIES = "required-after:thaumcraft" +
-            ";required-after:thaumicapi" +
+            ";required-after:thaumicapi@[1.4.1,)" +
             ";required-after:thaumicaugmentation";
 
     public static final String CLIENT_PROXY = "mod.emt.outerlands.proxy.ClientProxy";
