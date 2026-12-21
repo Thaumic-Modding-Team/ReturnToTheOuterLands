@@ -7,6 +7,7 @@ import mod.emt.outerlands.dimension.gen.labyrinth.GenCommon;
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLiving;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import thaumcraft.api.blocks.BlocksTC;
@@ -35,6 +36,23 @@ public class BossRoomBase extends GenCommon {
         } catch (RuntimeException e) {
             OuterLands.LOGGER.error("Failed to create boss: {}", context.getEntry().getId(), e);
             return null;
+        }
+    }
+
+    protected static void generateBrickWalls(World world, BlockPos center) {
+        for (EnumFacing facing : EnumFacing.HORIZONTALS) {
+            EnumFacing sideways = facing.rotateY();
+            BlockPos wall = center.offset(facing, 13);
+
+            for (int offset = -13; offset <= 13; ++offset) {
+                for (int y = 0; y <= 8; ++y) {
+                    BlockPos pos = wall.offset(sideways, offset).up(y);
+
+                    if (world.getBlockState(pos).equals(ANCIENT_ROCK)) {
+                        world.setBlockState(pos, ANCIENT_BRICKS, 2);
+                    }
+                }
+            }
         }
     }
 

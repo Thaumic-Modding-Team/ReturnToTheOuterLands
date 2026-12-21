@@ -19,6 +19,9 @@ public final class BossRoomGolem extends BossRoomBase {
         BlockPos lockPos = context.getLockPos();
         BlockPos center = context.getCenter();
 
+        // Walls
+        generateBrickWalls(world, center);
+
         // Floor Runes
         for (int a = -8; a <= 8; ++a) {
             for (int b = -8; b <= 8; ++b) {

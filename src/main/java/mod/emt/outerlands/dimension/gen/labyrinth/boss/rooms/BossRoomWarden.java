@@ -20,6 +20,9 @@ public final class BossRoomWarden extends BossRoomBase {
         EnumFacing forward = context.getForward();
         EnumFacing sideways = context.getSideways();
 
+        // Walls
+        generateBrickWalls(world, center);
+
         // Pathways
         for (int depth = -11; depth <= 4; ++depth) {
             for (int width = -2; width <= 2; ++width) {

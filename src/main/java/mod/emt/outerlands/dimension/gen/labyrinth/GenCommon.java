@@ -40,6 +40,7 @@ public class GenCommon {
     protected static final int CRUST = 21;
     protected static final int PILLAR = 22;
     protected static final int SMOOTH_BRICKS = 23;
+    protected static final int BRICKS = 24;
 
     protected static final int[][] PAT_CONNECT = {
             {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 8, 8, 8, 8, 8, 8, 8, 0, 0}, {0, 8, 8, 2, 2, 2, 2, 2, 8, 8, 0},
@@ -48,6 +49,7 @@ public class GenCommon {
             {0, 0, 8, 8, 8, 8, 8, 8, 8, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     };
 
+    protected static final IBlockState ANCIENT_BRICKS = TABlocks.STONE.getDefaultState().withProperty(ITAStoneType.STONE_TYPE, StoneType.ANCIENT_BRICKS);
     protected static final IBlockState ANCIENT_DOORWAY = BlocksTC.stoneAncientDoorway.getDefaultState();
     protected static final IBlockState ANCIENT_GLYPHS = TABlocks.STONE.getDefaultState().withProperty(ITAStoneType.STONE_TYPE, StoneType.ANCIENT_GLYPHS);
     protected static final IBlockState ANCIENT_LIGHT = TABlocks.STONE.getDefaultState().withProperty(ITAStoneType.STONE_TYPE, StoneType.ANCIENT_LIGHT);
@@ -92,7 +94,7 @@ public class GenCommon {
                 if (feature == 7 && world.rand.nextInt(3) == 0) {
                     IBlockState existing = world.getBlockState(pos);
 
-                    if (!existing.equals(ANCIENT_ROCK) && !existing.equals(SMOOTH_ANCIENT_BRICKS)) {
+                    if (!existing.equals(ANCIENT_ROCK) && !existing.equals(SMOOTH_ANCIENT_BRICKS) && !existing.equals(ANCIENT_BRICKS)) {
                         placeBlock(world, x, y, z, CRUST, facing, cell);
                         return;
                     }
@@ -106,6 +108,9 @@ public class GenCommon {
                 break;
             case SMOOTH_BRICKS:
                 state = SMOOTH_ANCIENT_BRICKS;
+                break;
+            case BRICKS:
+                state = ANCIENT_BRICKS;
                 break;
             case AIR_REPL:
             case PUNCTURE:
@@ -175,22 +180,24 @@ public class GenCommon {
             case CRUST:
                 IBlockState stone = world.getBlockState(pos);
 
-                if (stone.getBlock() == ModBlocksOL.STARFIELD || stone.equals(ANCIENT_ROCK) || stone.equals(SMOOTH_ANCIENT_BRICKS)) {
+                if (stone.getBlock() == ModBlocksOL.STARFIELD || stone.equals(ANCIENT_ROCK) || stone.equals(SMOOTH_ANCIENT_BRICKS) || stone.equals(ANCIENT_BRICKS)) {
                     return;
                 }
 
                 state = world.rand.nextInt(25) == 0 ? GLOWING_CRUSTED_STONE : CRUSTED_STONE;
                 break;
             case STONE_NOSPAWN:
-                if (world.getBlockState(pos).equals(ANCIENT_ROCK) || world.getBlockState(pos).equals(SMOOTH_ANCIENT_BRICKS)) {
+                if (world.getBlockState(pos).equals(ANCIENT_ROCK) || world.getBlockState(pos).equals(SMOOTH_ANCIENT_BRICKS) || world.getBlockState(pos).equals(ANCIENT_BRICKS)) {
                     return;
                 }
+
                 state = ELDRITCH_TILE;
                 break;
             case STONE_TRAPPED:
-                if (world.getBlockState(pos).equals(ANCIENT_ROCK) || world.getBlockState(pos).equals(SMOOTH_ANCIENT_BRICKS)) {
+                if (world.getBlockState(pos).equals(ANCIENT_ROCK) || world.getBlockState(pos).equals(SMOOTH_ANCIENT_BRICKS) || world.getBlockState(pos).equals(ANCIENT_BRICKS)) {
                     return;
                 }
+
                 state = RUNE_TRAP;
                 break;
             default:
@@ -299,10 +306,15 @@ public class GenCommon {
                     continue;
                 }
 
+                if (world.rand.nextInt(10) == 0) {
+                    world.setBlockState(pos, ANCIENT_LIGHT, UPDATE_FLAGS);
+                    continue;
+                }
+
                 int type = world.rand.nextInt(3) != 0 ? 0 : world.rand.nextInt(8) != 0 ? 1 : 2;
                 switch (type) {
                     case 0:
-                        world.setBlockState(pos, world.rand.nextBoolean() ? ELDRITCH_TILE : ANCIENT_RUNES, UPDATE_FLAGS);
+                        world.setBlockState(pos, world.rand.nextBoolean() ? ANCIENT_TILE : ANCIENT_RUNES, UPDATE_FLAGS);
                         // Strange Crystal generation
                         if (world.rand.nextInt(12) == 0) {
                             generateStrangeCrystal(world, pos);
@@ -677,6 +689,7 @@ public class GenCommon {
             if (state.equals(ANCIENT_STONE)
                     || state.equals(ANCIENT_ROCK)
                     || state.equals(ELDRITCH_TILE)
+                    || state.equals(ANCIENT_BRICKS)
                     || state.equals(ANCIENT_DOORWAY)
                     || state.equals(ANCIENT_RUNES)
                     || state.equals(ANCIENT_TILE)
