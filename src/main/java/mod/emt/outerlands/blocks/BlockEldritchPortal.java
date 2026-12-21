@@ -2,6 +2,8 @@ package mod.emt.outerlands.blocks;
 
 import mod.emt.outerlands.OuterLands;
 import mod.emt.outerlands.tiles.TileEldritchPortal;
+import mod.emt.outerlands.utils.helpers.WorldHelper;
+import mod.emt.outerlands.utils.world.WorldSavedDataOL;
 import mod.emt.outerlands.utils.helpers.LogHelper;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -155,6 +157,15 @@ public class BlockEldritchPortal extends Block {
 
     @Override
     public void getDrops(@NotNull NonNullList<ItemStack> drops, @NotNull IBlockAccess world, @NotNull BlockPos pos, @NotNull IBlockState state, int fortune) {
+    }
+
+    @Override
+    public void breakBlock(World world, @NotNull BlockPos pos, @NotNull IBlockState state) {
+        if (!world.isRemote) {
+            WorldHelper.removeStructurePosition(world, pos, WorldSavedDataOL.ELDRITCH_PORTAL);
+        }
+
+        super.breakBlock(world, pos, state);
     }
 
     @SideOnly(Side.CLIENT)

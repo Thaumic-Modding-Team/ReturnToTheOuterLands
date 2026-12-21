@@ -3,6 +3,8 @@ package mod.emt.outerlands.blocks;
 import mod.emt.outerlands.OuterLands;
 import mod.emt.outerlands.registry.ModItemsOL;
 import mod.emt.outerlands.tiles.TileEldritchAltar;
+import mod.emt.outerlands.utils.helpers.WorldHelper;
+import mod.emt.outerlands.utils.world.WorldSavedDataOL;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockFaceShape;
@@ -135,6 +137,15 @@ public class BlockEldritchAltar extends Block {
         }
 
         return true;
+    }
+
+    @Override
+    public void breakBlock(World world, @NotNull BlockPos pos, @NotNull IBlockState state) {
+        if (!world.isRemote) {
+            WorldHelper.removeStructurePosition(world, pos, WorldSavedDataOL.ELDRITCH_ALTAR);
+        }
+
+        super.breakBlock(world, pos, state);
     }
 
     @SideOnly(Side.CLIENT)

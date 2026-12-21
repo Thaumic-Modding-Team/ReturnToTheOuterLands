@@ -3,7 +3,7 @@ package mod.emt.outerlands.blocks;
 import mod.emt.outerlands.OuterLands;
 import mod.emt.outerlands.client.fx.FXVacuumVortex;
 import mod.emt.outerlands.registry.ModBlocksOL;
-import mod.emt.outerlands.util.OLDamageSource;
+import mod.emt.outerlands.utils.OLDamageSource;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.EnumPushReaction;
 import net.minecraft.block.material.MapColor;

@@ -32,6 +32,7 @@ death.attack.outerlands_black_hole=%1$s experienced spaghettification.
 # Items
 item.outerlands:eldritch_eye.name=Eldritch Eye
 item.outerlands:knowledge_fragment.name=Eldritch Knowledge Fragment
+item.outerlands:sinister_lodestone.name=Sinister Lodestone
 
 # Tooltips
 tooltip.outerlands:eldritch_totem_deity=Mah-Yl

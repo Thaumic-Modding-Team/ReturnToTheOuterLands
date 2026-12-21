@@ -6,6 +6,8 @@ import mod.emt.outerlands.entity.IRitualCleric;
 import mod.emt.outerlands.network.PacketHandler;
 import mod.emt.outerlands.network.packets.PacketFXCultistPortal;
 import mod.emt.outerlands.registry.ModSoundsOL;
+import mod.emt.outerlands.utils.helpers.WorldHelper;
+import mod.emt.outerlands.utils.world.WorldSavedDataOL;
 import mod.emt.outerlands.utils.helpers.LogHelper;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
@@ -797,6 +799,15 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
 
         if (world != null) {
             world.markBlockRangeForRenderUpdate(pos, pos);
+        }
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+
+        if (world != null && !world.isRemote && world.provider.getDimension() == 0) {
+            WorldHelper.setStructurePosition(world, pos, WorldSavedDataOL.ELDRITCH_ALTAR);
         }
     }
 

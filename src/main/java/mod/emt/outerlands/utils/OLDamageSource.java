@@ -1,4 +1,4 @@
-package mod.emt.outerlands.util;
+package mod.emt.outerlands.utils;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.util.DamageSource;

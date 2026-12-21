@@ -3,6 +3,8 @@ package mod.emt.outerlands.tiles;
 import mod.emt.outerlands.dimension.TeleporterOuterLands;
 import mod.emt.outerlands.dimension.gen.labyrinth.MazeHandler;
 import mod.emt.outerlands.registry.ModDimensionsOL;
+import mod.emt.outerlands.utils.helpers.WorldHelper;
+import mod.emt.outerlands.utils.world.WorldSavedDataOL;
 import mod.emt.outerlands.utils.helpers.LogHelper;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -256,6 +258,15 @@ public class TileEldritchPortal extends TileEntity implements ITickable {
 
         if (world != null) {
             world.markBlockRangeForRenderUpdate(pos, pos);
+        }
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+
+        if (world != null && !world.isRemote && world.provider.getDimension() == ModDimensionsOL.OUTER_LANDS.getId()) {
+            WorldHelper.setStructurePosition(world, pos, WorldSavedDataOL.ELDRITCH_PORTAL);
         }
     }
 

@@ -3,7 +3,9 @@ package mod.emt.outerlands.registry;
 import mod.emt.outerlands.OuterLands;
 import mod.emt.outerlands.blocks.BlockOuterLandsLock;
 import mod.emt.outerlands.blocks.BlockStarfield;
+import mod.emt.outerlands.client.model.BuiltInSinisterLodestoneModel;
 import mod.emt.outerlands.client.model.BuiltInStarfieldModel;
+import mod.emt.outerlands.client.renderer.item.RenderItemSinisterLodestone;
 import mod.emt.outerlands.client.renderer.item.RenderItemStarfield;
 import mod.emt.outerlands.client.renderer.tile.RenderEldritchAltar;
 import mod.emt.outerlands.client.renderer.tile.RenderEldritchPortal;
@@ -13,6 +15,7 @@ import mod.emt.outerlands.tiles.TileOuterLandsLock;
 import mod.emt.outerlands.tiles.TileStarfield;
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.block.model.IBakedModel;
+import net.minecraft.client.renderer.block.model.ModelBakery;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.renderer.block.statemap.StateMap;
 import net.minecraft.item.Item;
@@ -40,8 +43,6 @@ import java.util.Objects;
 
 @Mod.EventBusSubscriber(modid = OuterLands.MOD_ID)
 public class RegistrarOL {
-    private static int entityID = 0;
-
     @SubscribeEvent
     public static void registerBiomes(RegistryEvent.Register<Biome> event) {
         registerBiome(ModBiomesOL.OUTER_LANDS, "outer_lands", BiomeDictionary.Type.COLD, BiomeDictionary.Type.SPARSE, BiomeDictionary.Type.SPOOKY, BiomeDictionary.Type.VOID);
@@ -115,6 +116,9 @@ public class RegistrarOL {
             ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(Objects.requireNonNull(item.getRegistryName()), "inventory"));
         });
 
+        ModelBakery.registerItemVariants(ModItemsOL.SINISTER_LODESTONE, RenderItemSinisterLodestone.INACTIVE, RenderItemSinisterLodestone.ACTIVE);
+        ModItemsOL.SINISTER_LODESTONE.setTileEntityItemStackRenderer(new RenderItemSinisterLodestone());
+
         ClientRegistry.bindTileEntitySpecialRenderer(TileEldritchAltar.class, new RenderEldritchAltar());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEldritchPortal.class, new RenderEldritchPortal());
         ClientRegistry.bindTileEntitySpecialRenderer(TileOuterLandsLock.class, new RenderEldritchLock());
@@ -133,6 +137,12 @@ public class RegistrarOL {
                 }
             }
         });
+
+        ModelResourceLocation loc = new ModelResourceLocation(Objects.requireNonNull(ModItemsOL.SINISTER_LODESTONE.getRegistryName()), "inventory");
+        IBakedModel model = event.getModelRegistry().getObject(loc);
+        if (model != null) {
+            event.getModelRegistry().putObject(loc, new BuiltInSinisterLodestoneModel(model));
+        }
     }
 
     @SubscribeEvent
