@@ -4,8 +4,6 @@ import mod.emt.outerlands.network.PacketHandler;
 import mod.emt.outerlands.registry.ModBossRoomsOL;
 import mod.emt.outerlands.registry.ModDimensionsOL;
 import mod.emt.outerlands.world.OuterLandsWorldGenerator;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 
 public class CommonProxy {
@@ -20,8 +18,5 @@ public class CommonProxy {
     }
 
     public void postInit() {
-    }
-
-    public void playVacuumSound(World world, BlockPos pos) {
     }
 }

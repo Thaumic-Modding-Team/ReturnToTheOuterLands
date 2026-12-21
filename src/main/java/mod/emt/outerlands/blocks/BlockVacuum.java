@@ -388,10 +388,6 @@ public class BlockVacuum extends Block {
                 spawnVacuumVortex(world, pos, source, random);
             }
         }
-
-        if (spread <= maxSpread) {
-            OuterLands.proxy.playVacuumSound(world, findSource(world, pos));
-        }
     }
 
     @SideOnly(Side.CLIENT)
