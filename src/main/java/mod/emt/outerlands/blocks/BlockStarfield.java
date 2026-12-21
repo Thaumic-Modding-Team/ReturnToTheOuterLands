@@ -36,6 +36,7 @@ import thecodex6824.thaumicaugmentation.common.block.trait.IRenderableSides;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
+import java.util.Random;
 
 public class BlockStarfield extends BlockStarfieldGlass {
     public static final PropertyBool EXPOSED = PropertyBool.create("exposed");
@@ -70,18 +71,22 @@ public class BlockStarfield extends BlockStarfieldGlass {
         return 0;
     }
 
+    @Override
     public boolean isReplaceable(@NotNull IBlockAccess world, @NotNull BlockPos pos) {
         return false;
     }
 
+    @Override
     public boolean isReplaceableOreGen(@NotNull IBlockState state, @NotNull IBlockAccess world, @NotNull BlockPos pos, @NotNull Predicate<IBlockState> target) {
         return false;
     }
 
+    @Override
     public boolean canBeReplacedByLeaves(@NotNull IBlockState state, @NotNull IBlockAccess world, @NotNull BlockPos pos) {
         return false;
     }
 
+    @Override
     public boolean canEntityDestroy(@NotNull IBlockState state, @NotNull IBlockAccess world, @NotNull BlockPos pos, @NotNull Entity entity) {
         return false;
     }
@@ -158,6 +163,26 @@ public class BlockStarfield extends BlockStarfieldGlass {
     public void neighborChanged(@NotNull IBlockState state, @NotNull World world, @NotNull BlockPos pos, @NotNull Block block, @NotNull BlockPos fromPos) {
         super.neighborChanged(state, world, pos, block, fromPos);
 
+        if (!world.isRemote) {
+            updateExposure(world, pos);
+            checkExposure(world, pos);
+            world.scheduleUpdate(pos, this, 1);
+        }
+    }
+
+    @Override
+    public void onBlockAdded(@NotNull World world, @NotNull BlockPos pos, @NotNull IBlockState state) {
+        super.onBlockAdded(world, pos, state);
+
+        if (!world.isRemote) {
+            updateExposure(world, pos);
+            checkExposure(world, pos);
+            world.scheduleUpdate(pos, this, 1);
+        }
+    }
+
+    @Override
+    public void updateTick(@NotNull World world, @NotNull BlockPos pos, @NotNull IBlockState state, @NotNull Random rand) {
         if (!world.isRemote) {
             updateExposure(world, pos);
             checkExposure(world, pos);
