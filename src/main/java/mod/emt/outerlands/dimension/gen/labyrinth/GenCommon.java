@@ -90,8 +90,12 @@ public class GenCommon {
         switch (type) {
             case STONE:
                 if (feature == 7 && world.rand.nextInt(3) == 0) {
-                    placeBlock(world, x, y, z, CRUST, facing, cell);
-                    return;
+                    IBlockState existing = world.getBlockState(pos);
+
+                    if (!existing.equals(ANCIENT_ROCK) && !existing.equals(SMOOTH_ANCIENT_BRICKS)) {
+                        placeBlock(world, x, y, z, CRUST, facing, cell);
+                        return;
+                    }
                 }
 
                 state = ANCIENT_STONE;
@@ -169,6 +173,12 @@ public class GenCommon {
                 state = feature == 7 ? GLOWING_CRUSTED_STONE : ANCIENT_LIGHT;
                 break;
             case CRUST:
+                IBlockState stone = world.getBlockState(pos);
+
+                if (stone.getBlock() == ModBlocksOL.STARFIELD || stone.equals(ANCIENT_ROCK) || stone.equals(SMOOTH_ANCIENT_BRICKS)) {
+                    return;
+                }
+
                 state = world.rand.nextInt(25) == 0 ? GLOWING_CRUSTED_STONE : CRUSTED_STONE;
                 break;
             case STONE_NOSPAWN:

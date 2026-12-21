@@ -45,10 +45,8 @@ public class GenNestRoom extends GenCommon {
                 for (int c = 2; c < 9; ++c) {
                     if (a == 3 || a == 13 || b == 3 || b == 13) {
                         placeBlock(world, x + a, y + c, z + b, CRUST, null, cell);
-                    }
-
-                    // Irregular Crusted Growth
-                    if ((a == 4 && !cell.west || a == 12 && !cell.east || b == 4 && !cell.north || b == 12 && !cell.south) && random.nextBoolean()) {
+                    } else if ((a == 4 && !cell.west || a == 12 && !cell.east || b == 4 && !cell.north || b == 12 && !cell.south) && random.nextBoolean()) {
+                        // Irregular Crusted Growth
                         placeBlock(world, x + a, y + c, z + b, CRUST, null, cell);
                     }
                 }
@@ -59,8 +57,13 @@ public class GenNestRoom extends GenCommon {
         for (int a = 2; a <= 14; ++a) {
             for (int b = 2; b <= 14; ++b) {
                 placeBlock(world, x + a, y, z + b, BASE_ROCK, null, cell);
-                placeBlock(world, x + a, y + 1, z + b, CRUST, null, cell);
                 placeBlock(world, x + a, y + 10, z + b, BASE_ROCK, null, cell);
+
+                if (a == 2 || a == 14 || b == 2 || b == 14) {
+                    continue;
+                }
+
+                placeBlock(world, x + a, y + 1, z + b, CRUST, null, cell);
                 placeBlock(world, x + a, y + 9, z + b, CRUST, null, cell);
 
                 // Hanging Strange Crystals
