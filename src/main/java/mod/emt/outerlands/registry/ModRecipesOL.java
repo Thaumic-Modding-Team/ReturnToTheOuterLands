@@ -17,7 +17,7 @@ import thecodex6824.thaumicaugmentation.api.TABlocks;
 public class ModRecipesOL {
     public static void registerRecipes(IForgeRegistry<IRecipe> registry) {
         ThaumcraftApi.addInfusionCraftingRecipe(new ResourceLocation(OuterLands.MOD_ID, "eldritch_eye"), new InfusionRecipe(
-                "",
+                "OL_OPENING_THE_EYE@1",
                 new ItemStack(ModItemsOL.ELDRITCH_EYE),
                 4,
                 new AspectList().add(Aspect.DARKNESS, 50).add(Aspect.ELDRITCH, 100).add(Aspect.MOTION, 50).add(Aspect.VOID, 50),
@@ -26,7 +26,7 @@ public class ModRecipesOL {
                 "ingotGold"
         ));
         ThaumcraftApi.addInfusionCraftingRecipe(new ResourceLocation(OuterLands.MOD_ID, "sinister_lodestone"), new InfusionRecipe(
-                "",
+                "OL_SINISTER_LODESTONE",
                 new ItemStack(ModItemsOL.SINISTER_LODESTONE),
                 4,
                 new AspectList().add(Aspect.AURA, 70).add(Aspect.DARKNESS, 50).add(Aspect.ELDRITCH, 70).add(Aspect.SENSES, 50),

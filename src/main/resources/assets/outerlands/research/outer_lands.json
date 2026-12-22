@@ -1,0 +1,106 @@
+{
+  "entries": [
+    {
+      "key": "OL_ELDRITCH_REVELATION",
+      "name": "outerlands.research.eldritch_revelation.title",
+      "icons": [
+        "thaumicaugmentation:research_notes"
+      ],
+      "category": "ELDRITCH",
+      "parents": ["~IMPETUS"],
+      "meta": ["ROUND", "SPIKY", "HIDDEN"],
+      "location": [-5, 0],
+      "stages": [
+        {
+          "text": "outerlands.research.eldritch_revelation.stage.1"
+        }
+      ]
+    },
+    {
+      "key": "OL_OPENING_THE_EYE",
+      "name": "outerlands.research.opening_the_eye.title",
+      "icons": [
+        "outerlands:eldritch_eye"
+      ],
+      "category": "ELDRITCH",
+      "parents": ["OL_ELDRITCH_REVELATION"],
+      "meta": ["HIDDEN"],
+      "location": [-7, 0],
+      "stages": [
+        {
+          "text": "outerlands.research.opening_the_eye.stage.1",
+          "required_craft": ["outerlands:eldritch_eye;4"],
+          "recipes": [
+            "outerlands:eldritch_eye"
+          ]
+        },
+        {
+          "text": "outerlands.research.opening_the_eye.stage.2",
+          "required_knowledge": ["THEORY;ELDRITCH;1"],
+          "recipes": [
+            "outerlands:eldritch_eye"
+          ]
+        },
+        {
+          "text": "outerlands.research.opening_the_eye.stage.3",
+          "recipes": [
+            "outerlands:eldritch_eye",
+            "thaumicaugmentation:rift_energy_cell",
+            "thaumicaugmentation:impetus_conductor"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "OL_OUTER_LANDS",
+      "name": "outerlands.research.outer_lands.title",
+      "icons": [
+        "thaumcraft:textures/research/r_outer.png"
+      ],
+      "category": "ELDRITCH",
+      "parents": ["OL_OPENING_THE_EYE"],
+      "meta": ["ROUND", "HIDDEN", "REVERSE"],
+      "location": [-8, -1],
+      "stages": [
+        {
+          "text": "outerlands.research.outer_lands.stage.1"
+        }
+      ]
+    },
+    {
+      "key": "OL_OUTER_LANDS_REVELATIONS",
+      "name": "outerlands.research.outer_lands_revelations.title",
+      "icons": [
+        "outerlands:textures/research/r_outer_rev.png"
+      ],
+      "category": "ELDRITCH",
+      "parents": ["OL_OUTER_LANDS"],
+      "meta": ["HEX", "SPIKY", "HIDDEN", "REVERSE"],
+      "location": [-9, -2],
+      "stages": [
+        {
+          "text": "outerlands.research.outer_lands_revelations.stage.1"
+        }
+      ]
+    },
+    {
+      "key": "OL_SINISTER_LODESTONE",
+      "name": "outerlands.research.sinister_lodestone.title",
+      "icons": [
+        "outerlands:sinister_lodestone"
+      ],
+      "category": "ELDRITCH",
+      "parents": ["OL_OPENING_THE_EYE"],
+      "meta": ["HIDDEN", "REVERSE"],
+      "location": [-8, 1],
+      "stages": [
+        {
+          "text": "outerlands.research.sinister_lodestone.stage.1",
+          "recipes": [
+            "outerlands:sinister_lodestone"
+          ]
+        }
+      ]
+    }
+  ]
+}
