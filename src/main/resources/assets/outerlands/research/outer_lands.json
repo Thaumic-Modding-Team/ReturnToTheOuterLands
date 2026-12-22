@@ -9,7 +9,7 @@
       "category": "ELDRITCH",
       "parents": ["~UNLOCKELDRITCH", "!OL_OBELISK_ALTAR"],
       "meta": ["ROUND", "HIDDEN"],
-      "location": [-1, -1],
+      "location": [-4, -2],
       "stages": [
         {
           "text": "outerlands.research.eldritch_obelisks.stage.1"
@@ -25,7 +25,7 @@
       "category": "ELDRITCH",
       "parents": ["~IMPETUS"],
       "meta": ["ROUND", "SPIKY", "HIDDEN"],
-      "location": [-5, 0],
+      "location": [-5, -2],
       "stages": [
         {
           "text": "outerlands.research.eldritch_revelation.stage.1"
@@ -35,13 +35,11 @@
     {
       "key": "OL_OPENING_THE_EYE",
       "name": "outerlands.research.opening_the_eye.title",
-      "icons": [
-        "outerlands:eldritch_eye"
-      ],
+      "icons": ["outerlands:eldritch_eye"],
       "category": "ELDRITCH",
-      "parents": ["OL_SINISTER_LODESTONE"],
+      "parents": ["OL_ELDRITCH_REVELATION", "~OL_ELDRITCH_OBELISKS"],
       "meta": ["HIDDEN"],
-      "location": [-9, 0],
+      "location": [-7, -2],
       "stages": [
         {
           "text": "outerlands.research.opening_the_eye.stage.1",
@@ -76,7 +74,7 @@
       "category": "ELDRITCH",
       "parents": ["OL_OPENING_THE_EYE", "m_OUTER_LANDS"],
       "meta": ["ROUND", "HIDDEN"],
-      "location": [-11, 0],
+      "location": [-9, -2],
       "stages": [
         {
           "text": "outerlands.research.outer_lands.stage.1"
@@ -92,7 +90,7 @@
       "category": "ELDRITCH",
       "parents": ["OL_OUTER_LANDS", "m_OUTER_LANDS_BOSS"],
       "meta": ["HEX", "SPIKY", "HIDDEN"],
-      "location": [-13, 0],
+      "location": [-11, -2],
       "stages": [
         {
           "text": "outerlands.research.outer_lands_revelations.stage.1"
@@ -102,13 +100,11 @@
     {
       "key": "OL_SINISTER_LODESTONE",
       "name": "outerlands.research.sinister_lodestone.title",
-      "icons": [
-        "outerlands:sinister_lodestone"
-      ],
+      "icons": ["outerlands:sinister_lodestone"],
       "category": "ELDRITCH",
       "parents": ["~OL_ELDRITCH_OBELISKS", "OL_ELDRITCH_REVELATION"],
       "meta": ["ROUND", "HIDDEN"],
-      "location": [-7, 0],
+      "location": [-6, -1],
       "stages": [
         {
           "text": "outerlands.research.sinister_lodestone.stage.1",
