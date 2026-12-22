@@ -4,42 +4,37 @@
 [![Requires Thaumic Augmentation](https://img.shields.io/badge/Requires-Thaumic_Augmentation-593B91.svg?labelColor=241A35&style=for-the-badge)](https://www.curseforge.com/minecraft/mc-mods/thaumic-augmentation)
 [![Requires ThaumicAPI](https://img.shields.io/badge/Requires-ThaumicAPI-593B91.svg?labelColor=241A35&style=for-the-badge)](https://www.curseforge.com/minecraft/mc-mods/thaumicapi)
 
-Return to the Outer Lands is an addon for Thaumcraft 6 that adds a new dimension based on the original Outer Lands in other Thaumcraft versions.
+Return to the Outer Lands is an addon for Thaumcraft 6 that adds a new dimension based on the original Outer Lands from previous Thaumcraft versions.
 
-The Outer Lands was a staple in Thaumcraft since Thaumcraft 4 but was notably absent in Thaumcraft 6 due to it being unfinished. Expect to see a lot of unique additions to this version of the dimension to fit more with Thaumcraft 6.
+The Outer Lands was a staple in Thaumcraft since Thaumcraft 4, but was notably absent from Thaumcraft 6. Return to the Outer Lands is a faithful recreation of this labyrinthian dimension, expanding on Thaumcraft's endgame content.
 
-To get to the dimension, you'll need to journey into Thaumic Augmentation's Emptiness and conquer an eldritch spire, you'll also need to scan an obelisk in the Overworld. After that, you'll need to complete the required research, place four Eldritch Eyes, and utilize your casting gauntlet augmented with a charged Impetus Conductor to open the portal, and then right-click the portal to enter.
+To enter The Outer Lands, you will need to journey into Thaumic Augmentation's Emptiness and conquer an eldritch spire. Once a spire has been conquered, place four Eldritch Eyes into an Eldritch Obelisks and charge the altar with impetus to activate the portal.
 
 ---
+
+## Bosses
+
+Each labyrinth contains between one and four bosses, ranging from Thaumic Augmentation's Eldritch Golem or Eldritch Warden, to restored Thaumcraft 6 bosses such as the Crimson Praetor and Giant Taintacle. 
+
+Using the configuration, you can even configure the boss rooms to include your own bosses!
 
 ## Blocks
 
 - **Intricate Glyphed Stone of Knowledge:** Can be mined for experience, Eldritch Knowledge Fragments, and curiosities.
-- **Starry Void:** Don't try to mine out of the Outer Lands or these are the blocks you'll encounter!
+- **Starry Void:** Don't try to escape the labyrinth or you will encounter these blocks!
 - **Trap Runes:** Unlike its decorative version, these runes will shock nearby players and temporarily add warp. Mine them to obtain experience (or Silk Touch them to obtain the blocks). 
-
-## Bosses
-
-This mod restores previously unimplemented bosses back into Thaumcraft 6. You can also configure the boss rooms to include your own bosses!
-
-- **Eldritch Golem**
-- **Eldritch Warden**
-- **Greater Crimson Portal + Crimson Praetor**
-- **Giant Taintacle**
 
 ## Items
 
-- **Eldritch Eye:** Used to access the Outer Lands.
+- **Eldritch Eye:** Used to activate Eldritch Obelisk altars to access the Outer Lands.
 - **Eldritch Knowledge Fragment:** Can be right-clicked to obtain research points in various categories.
-- **Sinister Lodestone:** Leads you to an obelisk in the Overworld or the exit port in the Outer Lands.
+- **Sinister Lodestone:** Leads you to an obelisk in the Overworld or the exit portal in the Outer Lands.
 
 ## Structures
 
-All structures can be configured, including weight, mob spawns, etc.
-
-- **Eldritch Obelisks:** Act as a gateway to the Outer Lands, some obelisks are occupied by the Crimson Cult which also serves as a good source to obtain the Crimson Rites.
-- **Eldritch Totems:** Decorative structures that can be found in the Overworld.
-- **Hilltop Stones (Wisp Shrines):** Larger structures that can be found in the Overworld. Wisps will also spawn from these and a loot chest can be found.
+- **Eldritch Obelisks:** Altar-like structures that act as a gateway to the Outer Lands, though be wary, some obelisks may be occupied by the Crimson Cult.
+- **Eldritch Totems:** Decorative obsidian pillars that can be found dotting the landscape.
+- **Hilltop Stones (Wisp Shrines):** Larger structures that can be found in the Overworld. A chest can be found in the center of these shrines guarded by hostile Wisps.
 
 ---
 
