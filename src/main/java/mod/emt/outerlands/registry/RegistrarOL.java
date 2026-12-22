@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.renderer.block.statemap.StateMap;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
+import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.client.event.ModelBakeEvent;
@@ -29,6 +30,7 @@ import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
@@ -123,6 +125,12 @@ public class RegistrarOL {
         ClientRegistry.bindTileEntitySpecialRenderer(TileEldritchPortal.class, new RenderEldritchPortal());
         ClientRegistry.bindTileEntitySpecialRenderer(TileOuterLandsLock.class, new RenderEldritchLock());
         ClientRegistry.bindTileEntitySpecialRenderer(TileStarfield.class, new RenderStarfieldGlass());
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void registerRecipes(RegistryEvent.Register<IRecipe> event) {
+        IForgeRegistry<IRecipe> registry = event.getRegistry();
+        ModRecipesOL.registerRecipes(registry);
     }
 
     @SideOnly(Side.CLIENT)
