@@ -32,7 +32,14 @@ public class BossRoomBase extends GenCommon {
     @Nullable
     protected static EntityLiving createBoss(BossRoomContext context) {
         try {
-            return context.getEntry().getBossFactory().apply(context.getWorld());
+            EntityLiving boss = context.getEntry().getBossFactory().apply(context.getWorld());
+
+            // Used to prevent cheesing by killing a summoned boss outside the boss room
+            if (boss != null) {
+                boss.getEntityData().setBoolean("OuterLandsBoss", true);
+            }
+
+            return boss;
         } catch (RuntimeException e) {
             OuterLands.LOGGER.error("Failed to create boss: {}", context.getEntry().getId(), e);
             return null;

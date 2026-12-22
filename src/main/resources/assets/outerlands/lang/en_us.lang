@@ -14,15 +14,15 @@ tile.outerlands:vacuum_block.name=The Outer Lands Vacuum Block
 
 # Chat
 chat.outerlands:altar_crimson=Though you have unwittingly completed their ritual, the Crimson Cult's work is far from over. Their forces converge upon the obelisk...
+chat.outerlands:boss_defeated=You have satisfied the labyrinth...
 chat.outerlands:default_boss=An ancient presence awakens...
-chat.thaumicfracture:defeated_boss=You have satisfied the labyrinth...
 chat.outerlands:eldritch_altar_error=Unable to establish a connection to The Outer Lands.
 chat.outerlands:eldritch_lock_error=Unable to locate the boss chamber.
 chat.outerlands:eldritch_lock_peaceful=The eldritch lock remains dormant.
-chat.thaumicfracture:entered_the_outer_lands=The labyrinth calls upon you...
+chat.outerlands:entered_the_outer_lands=The labyrinth calls upon you...
 chat.outerlands:insufficient_impetus=The Impetus Conductor lacks sufficient energy to open the portal.
-chat.thaumicfracture:scanned_glyphed_stone=The writings teach you more about the labyrinth's structure.
-chat.thaumicfracture:scanned_obelisk_altar=Strange, there's something familiar about this structure. Perhaps you'll note it down when the time is right.
+chat.outerlands:scanned_glyphed_stone=The writings teach you more about the labyrinth's structure.
+chat.outerlands:scanned_obelisk_altar=Strange, there's something familiar about this structure. Perhaps you'll note it down when the time is right.
 
 # Config
 config.outerlands:debug=Debug
@@ -45,7 +45,8 @@ tooltip.outerlands:eldritch_totem_wisdom=Zor
 tooltip.outerlands:eldritch_totem_wrath=K'narth
 
 # Research
-research.m_OUTERLANDS.text=Uncover the labyrinth's secrets.
+research.m_OUTER_LANDS_BOSS.text=Defeat a boss in the labyrinth.
+research.m_OUTER_LANDS.text=Uncover the labyrinth's secrets.
 
 outerlands.research.eldritch_revelation.title=Eldritch Revelation
 outerlands.research.eldritch_revelation.title.subtitle=I have seen beyond the bounds of infinity
