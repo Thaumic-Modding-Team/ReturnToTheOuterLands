@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "key": "OL_ELDRITCH_OBELISKS",
+      "name": "outerlands.research.eldritch_obelisks.title",
+      "icons": [
+        "thaumicaugmentation:obelisk_placer;1;0"
+      ],
+      "category": "ELDRITCH",
+      "parents": ["~UNLOCKELDRITCH", "!OL_OBELISK_ALTAR"],
+      "meta": ["ROUND", "HIDDEN"],
+      "location": [-1, -1],
+      "stages": [
+        {
+          "text": "outerlands.research.eldritch_obelisks.stage.1"
+        }
+      ]
+    },
+    {
       "key": "OL_ELDRITCH_REVELATION",
       "name": "outerlands.research.eldritch_revelation.title",
       "icons": [
@@ -23,7 +39,7 @@
         "outerlands:eldritch_eye"
       ],
       "category": "ELDRITCH",
-      "parents": ["OL_ELDRITCH_REVELATION"],
+      "parents": ["OL_ELDRITCH_REVELATION", "~OL_ELDRITCH_OBELISKS"],
       "meta": ["HIDDEN"],
       "location": [-7, 0],
       "stages": [
