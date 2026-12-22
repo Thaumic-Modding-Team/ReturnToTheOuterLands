@@ -306,7 +306,7 @@ public class GenCommon {
                     continue;
                 }
 
-                if (world.rand.nextInt(10) == 0) {
+                if (!isVacuumVisible(world, pos) && world.rand.nextInt(10) == 0) {
                     world.setBlockState(pos, ANCIENT_LIGHT, UPDATE_FLAGS);
                     continue;
                 }
