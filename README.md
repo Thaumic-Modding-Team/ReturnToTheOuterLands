@@ -8,7 +8,7 @@ Return to the Outer Lands is an addon for Thaumcraft 6 that adds a new dimension
 
 The Outer Lands was a staple in Thaumcraft since Thaumcraft 4, but was notably absent from Thaumcraft 6. Return to the Outer Lands is a faithful recreation of this labyrinthian dimension, expanding on Thaumcraft's endgame content.
 
-To enter The Outer Lands, you will need to journey into Thaumic Augmentation's Emptiness and conquer an eldritch spire. Once a spire has been conquered, place four Eldritch Eyes into an Eldritch Obelisks and charge the altar with impetus to activate the portal.
+To enter The Outer Lands, you will need to journey into Thaumic Augmentation's Emptiness and conquer an eldritch spire. Once a spire has been conquered, place four Eldritch Eyes into an Eldritch Obelisks and charge the altar with Impetus to activate the portal.
 
 ---
 
