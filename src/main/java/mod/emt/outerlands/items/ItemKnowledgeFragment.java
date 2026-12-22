@@ -28,8 +28,7 @@ import java.util.Objects;
 
 public class ItemKnowledgeFragment extends ItemBase {
     public ItemKnowledgeFragment() {
-        super("knowledge_fragment");
-        this.setRarity(EnumRarity.UNCOMMON);
+        super("knowledge_fragment", EnumRarity.EPIC);
     }
 
     @Override
