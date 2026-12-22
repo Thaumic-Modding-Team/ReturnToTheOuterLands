@@ -39,9 +39,9 @@
         "outerlands:eldritch_eye"
       ],
       "category": "ELDRITCH",
-      "parents": ["OL_ELDRITCH_REVELATION", "~OL_ELDRITCH_OBELISKS"],
+      "parents": ["OL_SINISTER_LODESTONE"],
       "meta": ["HIDDEN"],
-      "location": [-7, 0],
+      "location": [-9, 0],
       "stages": [
         {
           "text": "outerlands.research.opening_the_eye.stage.1",
@@ -75,8 +75,8 @@
       ],
       "category": "ELDRITCH",
       "parents": ["OL_OPENING_THE_EYE", "m_OUTER_LANDS"],
-      "meta": ["ROUND", "HIDDEN", "REVERSE"],
-      "location": [-8, -1],
+      "meta": ["ROUND", "HIDDEN"],
+      "location": [-11, 0],
       "stages": [
         {
           "text": "outerlands.research.outer_lands.stage.1"
@@ -91,8 +91,8 @@
       ],
       "category": "ELDRITCH",
       "parents": ["OL_OUTER_LANDS", "m_OUTER_LANDS_BOSS"],
-      "meta": ["HEX", "SPIKY", "HIDDEN", "REVERSE"],
-      "location": [-9, -2],
+      "meta": ["HEX", "SPIKY", "HIDDEN"],
+      "location": [-13, 0],
       "stages": [
         {
           "text": "outerlands.research.outer_lands_revelations.stage.1"
@@ -106,9 +106,9 @@
         "outerlands:sinister_lodestone"
       ],
       "category": "ELDRITCH",
-      "parents": ["!OL_GLYPHED_STONE", "OL_OPENING_THE_EYE"],
-      "meta": ["HIDDEN", "REVERSE"],
-      "location": [-8, 1],
+      "parents": ["~OL_ELDRITCH_OBELISKS", "OL_ELDRITCH_REVELATION"],
+      "meta": ["ROUND", "HIDDEN"],
+      "location": [-7, 0],
       "stages": [
         {
           "text": "outerlands.research.sinister_lodestone.stage.1",

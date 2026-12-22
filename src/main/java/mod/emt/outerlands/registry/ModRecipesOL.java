@@ -34,7 +34,7 @@ public class ModRecipesOL {
                 "nitor",
                 ThaumcraftApiHelper.makeCrystal(Aspect.ORDER),
                 new ItemStack(ItemsTC.nuggets, 1, 10),
-                ModItemsOL.KNOWLEDGE_FRAGMENT,
+                Items.COMPASS,
                 ThaumcraftApiHelper.makeCrystal(Aspect.ENTROPY)
         ));
     }

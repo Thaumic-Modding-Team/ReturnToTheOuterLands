@@ -38,6 +38,5 @@ public class CommonProxy {
         ScanningManager.addScannableThing(new ScanBlockMessage("!OL_OBELISK_ALTAR", TABlocks.CAPSTONE, null, "chat.outerlands:scanned_obelisk_altar", TextFormatting.DARK_PURPLE, 0));
         ScanningManager.addScannableThing(new ScanBlockMessage("!OL_OBELISK_ALTAR", ModBlocksOL.ELDRITCH_ALTAR, null, "chat.outerlands:scanned_obelisk_altar", TextFormatting.DARK_PURPLE));
         ScanningManager.addScannableThing(new ScanBlockMessage("!OL_OBELISK_ALTAR", TABlocks.OBELISK, null, "chat.outerlands:scanned_obelisk_altar", TextFormatting.DARK_PURPLE, 0));
-        ScanningManager.addScannableThing(new ScanBlockMessage("!OL_GLYPHED_STONE", ModBlocksOL.KNOWLEDGE_GLYPHED_STONE, "OL_OUTER_LANDS", "chat.outerlands:scanned_glyphed_stone", TextFormatting.DARK_PURPLE));
     }
 }
