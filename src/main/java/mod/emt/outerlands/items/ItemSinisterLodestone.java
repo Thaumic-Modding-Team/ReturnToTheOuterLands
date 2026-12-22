@@ -11,9 +11,8 @@ import org.jetbrains.annotations.NotNull;
 
 public class ItemSinisterLodestone extends ItemBase {
     public ItemSinisterLodestone(String name) {
-        super(name);
+        super(name, EnumRarity.EPIC);
         this.setMaxStackSize(1);
-        this.setRarity(EnumRarity.EPIC);
     }
 
     @Override

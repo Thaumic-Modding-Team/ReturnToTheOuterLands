@@ -1,4 +1,4 @@
-itemGroup.ReturnToTheOuterLandsTab=Return to The Outer Lands
+itemGroup.ReturnToTheOuterLandsTab=Return to the Outer Lands
 
 # Blocks
 tile.outerlands:eldritch_altar.name=The Outer Lands Altar
@@ -14,15 +14,15 @@ tile.outerlands:vacuum_block.name=The Outer Lands Vacuum Block
 
 # Chat
 chat.outerlands:altar_crimson=Though you have unwittingly completed their ritual, the Crimson Cult's work is far from over. Their forces converge upon the obelisk...
+chat.outerlands:boss_defeated=You have satisfied the labyrinth...
 chat.outerlands:default_boss=An ancient presence awakens...
-chat.thaumicfracture:defeated_boss=You have satisfied the labyrinth...
-chat.outerlands:eldritch_altar_error=Unable to establish a connection to The Outer Lands.
+chat.outerlands:eldritch_altar_error=Unable to establish a connection to the Outer Lands.
 chat.outerlands:eldritch_lock_error=Unable to locate the boss chamber.
 chat.outerlands:eldritch_lock_peaceful=The eldritch lock remains dormant.
-chat.thaumicfracture:entered_the_outer_lands=The labyrinth calls upon you...
+chat.outerlands:entered_the_outer_lands=The labyrinth calls upon you...
 chat.outerlands:insufficient_impetus=The Impetus Conductor lacks sufficient energy to open the portal.
-chat.thaumicfracture:scanned_glyphed_stone=The writings teach you more about the labyrinth's structure.
-chat.thaumicfracture:scanned_obelisk_altar=Strange, there's something familiar about this structure. Perhaps you'll note it down when the time is right.
+chat.outerlands:scanned_glyphed_stone=The writings teach you more about the labyrinth's structure.
+chat.outerlands:scanned_obelisk_altar=Strange, there's something about this structure. Perhaps you'll note it down when the time is right.
 
 # Config
 config.outerlands:debug=Debug
@@ -45,7 +45,12 @@ tooltip.outerlands:eldritch_totem_wisdom=Zor
 tooltip.outerlands:eldritch_totem_wrath=K'narth
 
 # Research
-research.m_OUTERLANDS.text=Uncover the labyrinth's secrets.
+research.m_OUTER_LANDS_BOSS.text=Defeat a boss in the labyrinth.
+research.m_OUTER_LANDS.text=Uncover the labyrinth's secrets.
+
+outerlands.research.eldritch_obelisks.title=Eldritch Obelisks
+outerlands.research.eldritch_obelisks.title.subtitle=An unsettling familiarity
+outerlands.research.eldritch_obelisks.stage.1=During my travels, I have come across some rather unusual obelisks. Something about their design strikes me as familiar, reminding me of some of the strange illustrations I encountered within the Crimson Rites.<BR>The structures themselves seem to emanate a strong magical energy. Interestingly, members of the Crimson Cult appear to congregate around them. I wonder if it is this energy that draws them here, or if the structures themselves hold some significance to their efforts to perfect Apertis Oculis.<BR>I suspect these obelisks are of Eldritch origin and may have once served some obscure ceremonial purpose. Whether the cultists are attempting to recreate whatever ceremony once took place here or have found some other use for these structures, I cannot say.<BR>For now, I can do little more than speculate. I shall make note of these structures and return to them should my research into the Eldritch yield anything of relevance.
 
 outerlands.research.eldritch_revelation.title=Eldritch Revelation
 outerlands.research.eldritch_revelation.title.subtitle=I have seen beyond the bounds of infinity
@@ -67,4 +72,4 @@ outerlands.research.outer_lands_revelations.stage.1=Much like within the Eldritc
 
 outerlands.research.sinister_lodestone.title=Sinister Lodestone
 outerlands.research.sinister_lodestone.title.subtitle=Do you dare follow it?
-outerlands.research.sinister_lodestone.stage.1=Having examined some of the strange writings found within the Outer Lands, I have come to understand that the obelisks found within my own world emit a rather distinct form of magical energy, even when their gateways remain closed.<BR>Given what I have already learned from constructing my Fracture Locator, it occurred to me that I could apply similar principles to locate these obelisks. By incorporating a fragment of these writings into a lodestone fashioned from Void Stone, I should be able to attune it to this peculiar energy.<BR>Once crafted, the Sinister Lodestone will glow when I am facing towards an obelisk, with the intensity of the glow increasing the closer I am to facing its exact direction.<BR>Interestingly, the lodestone also reacts to the gateway leading back to my own world from within the Outer Lands. This should prove particularly useful, given how easily one can lose their bearings within those seemingly endless labyrinths.<BR>While this device will not reveal a path through the labyrinth, it should at least provide me with some sense of direction when attempting to find my way back home.
+outerlands.research.sinister_lodestone.stage.1=Having examined some of the strange writings found within the Outer Lands, I have gained a better understanding of the magical energy I previously observed emanating from the obelisks in my own world. It would seem that this energy possesses a rather distinct magical signature.<BR>Given what I have already learned from constructing my Fracture Locator, it occurred to me that I could apply similar principles to locate these obelisks. By incorporating a fragment of these writings into a lodestone fashioned from Void Stone, I should be able to attune it to this energy.<BR>Once crafted, the Sinister Lodestone will glow when I am facing towards an obelisk, with the intensity of the glow increasing the closer I am to facing its exact direction.<BR>Interestingly, the lodestone also reacts to the gateway leading back to my own world from within the Outer Lands. This should prove particularly useful, given how easily one can lose their bearings within those seemingly endless labyrinths.<BR>While this device will not reveal a path through the labyrinth, it should at least provide me with some sense of direction when attempting to find my way back home.

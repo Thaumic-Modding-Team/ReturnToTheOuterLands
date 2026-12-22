@@ -376,9 +376,9 @@ public final class MazeHandler {
                     break;
             }
 
-            GenCommon.processDecorations(world);
             GenStarfield.generate(world, cx, cz, ROOM_Y);
             GenCommon.processPunctures(world, cx, cz);
+            GenCommon.processDecorations(world);
             world.getChunk(cx, cz).markDirty();
         } finally {
             GenCommon.clearDecorations(world);

@@ -12,11 +12,11 @@ import java.util.Objects;
 public class ItemBase extends Item {
     private IRarity rarity;
 
-    public ItemBase(String unlocName) {
+    public ItemBase(String unlocName, EnumRarity rarity) {
         this.setRegistryName(OuterLands.MOD_ID, unlocName);
         this.setTranslationKey(Objects.requireNonNull(this.getRegistryName()).toString());
         this.setCreativeTab(OuterLands.tabOL);
-        this.setRarity(EnumRarity.COMMON);
+        this.rarity = rarity;
     }
 
     public void setRarity(@NotNull IRarity rarity) {
