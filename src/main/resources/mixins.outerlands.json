@@ -13,5 +13,7 @@
     "EntityCultistClericMixin"
   ],
   "server": [],
-  "client": []
+  "client": [
+    "RenderCultistMixin"
+  ]
 }
