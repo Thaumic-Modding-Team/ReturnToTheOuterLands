@@ -1,4 +1,4 @@
-itemGroup.ReturnToTheOuterLandsTab=Return to The Outer Lands
+itemGroup.ReturnToTheOuterLandsTab=Return to the Outer Lands
 
 # Blocks
 tile.outerlands:eldritch_altar.name=The Outer Lands Altar
@@ -16,7 +16,7 @@ tile.outerlands:vacuum_block.name=The Outer Lands Vacuum Block
 chat.outerlands:altar_crimson=Though you have unwittingly completed their ritual, the Crimson Cult's work is far from over. Their forces converge upon the obelisk...
 chat.outerlands:boss_defeated=You have satisfied the labyrinth...
 chat.outerlands:default_boss=An ancient presence awakens...
-chat.outerlands:eldritch_altar_error=Unable to establish a connection to The Outer Lands.
+chat.outerlands:eldritch_altar_error=Unable to establish a connection to the Outer Lands.
 chat.outerlands:eldritch_lock_error=Unable to locate the boss chamber.
 chat.outerlands:eldritch_lock_peaceful=The eldritch lock remains dormant.
 chat.outerlands:entered_the_outer_lands=The labyrinth calls upon you...
