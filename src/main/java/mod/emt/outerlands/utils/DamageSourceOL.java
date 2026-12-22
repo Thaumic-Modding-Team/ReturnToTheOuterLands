@@ -6,10 +6,10 @@ import net.minecraft.util.EntityDamageSource;
 
 import javax.annotation.Nullable;
 
-public class OLDamageSource extends EntityDamageSource {
+public class DamageSourceOL extends EntityDamageSource {
     public static final DamageSource BLACK_HOLE = new DamageSource("outerlands_black_hole").setDamageBypassesArmor().setDamageIsAbsolute();
 
-    public OLDamageSource(String damageType, @Nullable Entity damageSourceEntity) {
+    public DamageSourceOL(String damageType, @Nullable Entity damageSourceEntity) {
         super(damageType, damageSourceEntity);
         this.damageType = damageType;
     }

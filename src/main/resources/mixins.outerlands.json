@@ -9,8 +9,8 @@
   },
   "compatibilityLevel": "JAVA_8",
   "mixins": [
-    "MixinAIAltarFocus",
-    "MixinEntityCultistCleric"
+    "AIAltarFocusMixin",
+    "EntityCultistClericMixin"
   ],
   "server": [],
   "client": []

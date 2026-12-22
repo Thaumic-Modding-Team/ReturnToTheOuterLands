@@ -11,7 +11,7 @@ import thecodex6824.thaumicaugmentation.common.entity.EntityTAEldritchGolem;
 import thecodex6824.thaumicaugmentation.common.entity.EntityTAEldritchWarden;
 
 @Mod.EventBusSubscriber(modid = OuterLands.MOD_ID)
-public class TABossDropEvent {
+public class DropEventHandler {
     @SubscribeEvent
     public static void onLivingDrops(LivingDropsEvent event) {
         EntityLivingBase entity = event.getEntityLiving();

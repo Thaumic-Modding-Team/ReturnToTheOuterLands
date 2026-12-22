@@ -8,7 +8,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import thecodex6824.thaumicaugmentation.api.event.EntityInOuterLandsEvent;
 
 @Mod.EventBusSubscriber(modid = OuterLands.MOD_ID)
-public class EldritchGuardianVisibilityEvent {
+public class EldritchGuardianEventHandler {
     @SuppressWarnings("deprecation")
     @SubscribeEvent
     public static void onEntityInOuterLands(EntityInOuterLandsEvent event) {

@@ -9,7 +9,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 @Config(modid = OuterLands.MOD_ID, name = OuterLands.MOD_NAME)
-public final class OuterLandsConfig {
+public final class ConfigHandlerOL {
     @Config.LangKey("config.outerlands:debug")
     public static final DebugConfig debug = new DebugConfig();
 

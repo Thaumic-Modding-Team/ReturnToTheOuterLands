@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import thaumcraft.common.entities.monster.cult.EntityCultistCleric;
 
 @Mixin(value = EntityCultistCleric.class, remap = false)
-public abstract class MixinEntityCultistCleric implements IRitualCleric {
+public abstract class EntityCultistClericMixin implements IRitualCleric {
     @Unique
     private BlockPos outerlands$ritualPosition;
 

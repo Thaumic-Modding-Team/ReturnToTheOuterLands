@@ -1,6 +1,6 @@
 package mod.emt.outerlands.registry;
 
-import mod.emt.outerlands.config.OuterLandsConfig;
+import mod.emt.outerlands.config.ConfigHandlerOL;
 import mod.emt.outerlands.dimension.OuterLandsProvider;
 import net.minecraft.world.DimensionType;
 import net.minecraftforge.common.DimensionManager;
@@ -16,10 +16,10 @@ public class ModDimensionsOL {
     }
 
     private static void registerDimensionTypes() {
-        OUTER_LANDS = DimensionType.register("outer_lands", "_outer_lands", OuterLandsConfig.settings.dimensionId, OuterLandsProvider.class, false);
+        OUTER_LANDS = DimensionType.register("outer_lands", "_outer_lands", ConfigHandlerOL.settings.dimensionId, OuterLandsProvider.class, false);
     }
 
     private static void registerDimensions() {
-        DimensionManager.registerDimension(OuterLandsConfig.settings.dimensionId, OUTER_LANDS);
+        DimensionManager.registerDimension(ConfigHandlerOL.settings.dimensionId, OUTER_LANDS);
     }
 }
