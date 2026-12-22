@@ -20,7 +20,7 @@ public class ModRecipesOL {
                 "",
                 new ItemStack(ModItemsOL.ELDRITCH_EYE),
                 4,
-                new AspectList().add(Aspect.DARKNESS, 100).add(Aspect.ELDRITCH, 50).add(Aspect.MOTION, 50).add(Aspect.VOID, 50),
+                new AspectList().add(Aspect.DARKNESS, 50).add(Aspect.ELDRITCH, 100).add(Aspect.MOTION, 50).add(Aspect.VOID, 50),
                 new ItemStack(Items.ENDER_EYE),
                 ItemsTC.voidSeed,
                 "ingotGold"
