@@ -1,7 +1,7 @@
 package mod.emt.outerlands.client;
 
 import mod.emt.outerlands.OuterLands;
-import mod.emt.outerlands.config.OuterLandsConfig;
+import mod.emt.outerlands.config.ConfigHandlerOL;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.math.BlockPos;
@@ -54,7 +54,7 @@ public final class ClientSinisterLodestoneData {
         double y = targetPosition.getY() + 0.5D;
         double z = targetPosition.getZ() + 0.5D;
 
-        if (entity.getDistanceSq(x, y, z) > OuterLandsConfig.obelisk.lodestoneSearchRange * OuterLandsConfig.obelisk.lodestoneSearchRange) {
+        if (entity.getDistanceSq(x, y, z) > ConfigHandlerOL.obelisk.lodestoneSearchRange * ConfigHandlerOL.obelisk.lodestoneSearchRange) {
             return 0.0F;
         }
 

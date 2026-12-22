@@ -9,7 +9,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 // Stops taint from decaying without nearby Taint Seeds
 @Mod.EventBusSubscriber(modid = OuterLands.MOD_ID)
-public class TaintSpreadEvent {
+public class TaintEventHandler {
     @SubscribeEvent
     public static void onSustainTaint(SustainTaintEvent event) {
         if (event.getWorld().provider.getDimension() == ModDimensionsOL.OUTER_LANDS.getId()) {

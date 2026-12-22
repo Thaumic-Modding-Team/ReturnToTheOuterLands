@@ -1,8 +1,8 @@
 package mod.emt.outerlands.utils.helpers;
 
-import mod.emt.outerlands.config.OuterLandsConfig;
-import mod.emt.outerlands.config.OuterLandsConfig.EnumBossRooms;
-import mod.emt.outerlands.config.OuterLandsConfig.EnumColors;
+import mod.emt.outerlands.config.ConfigHandlerOL;
+import mod.emt.outerlands.config.ConfigHandlerOL.EnumBossRooms;
+import mod.emt.outerlands.config.ConfigHandlerOL.EnumColors;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.EntityEntry;
@@ -31,7 +31,7 @@ public final class ConfigHelper {
         CUSTOM_BOSS_LIST.clear();
         Set<String> registered = new HashSet<>();
 
-        for (String entry : OuterLandsConfig.settings.customBossRoomEntryList) {
+        for (String entry : ConfigHandlerOL.settings.customBossRoomEntryList) {
             try {
                 String[] split = entry.split(";", -1);
 

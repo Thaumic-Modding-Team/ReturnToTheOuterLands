@@ -1,7 +1,7 @@
 package mod.emt.outerlands.event;
 
 import mod.emt.outerlands.OuterLands;
-import mod.emt.outerlands.config.OuterLandsConfig;
+import mod.emt.outerlands.config.ConfigHandlerOL;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.text.Style;
 import net.minecraft.util.text.TextComponentTranslation;
@@ -14,10 +14,10 @@ import thaumcraft.api.capabilities.IPlayerKnowledge;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 
 @Mod.EventBusSubscriber(modid = OuterLands.MOD_ID)
-public class ResearchHandlerEvent {
+public class ResearchEventHandler {
     @SubscribeEvent
     public static void checkResearch(TickEvent.PlayerTickEvent event) {
-        if(event.player.ticksExisted % 40 == 0 && event.player instanceof EntityPlayerMP && event.player.dimension == OuterLandsConfig.settings.dimensionId) {
+        if(event.player.ticksExisted % 40 == 0 && event.player instanceof EntityPlayerMP && event.player.dimension == ConfigHandlerOL.settings.dimensionId) {
             EntityPlayerMP player = (EntityPlayerMP) event.player;
             if(!ThaumcraftCapabilities.knowsResearchStrict(player, "m_OUTER_LANDS")) {
                 IPlayerKnowledge knowledge = ThaumcraftCapabilities.getKnowledge(player);
@@ -31,7 +31,7 @@ public class ResearchHandlerEvent {
 
     @SubscribeEvent
     public static void onBossDeath(LivingDeathEvent event) {
-        if (!event.getEntityLiving().world.isRemote && event.getEntityLiving().dimension == OuterLandsConfig.settings.dimensionId && event.getEntityLiving().getEntityData().getBoolean("OuterLandsBoss") && event.getSource().getTrueSource() instanceof EntityPlayerMP) {
+        if (!event.getEntityLiving().world.isRemote && event.getEntityLiving().dimension == ConfigHandlerOL.settings.dimensionId && event.getEntityLiving().getEntityData().getBoolean("OuterLandsBoss") && event.getSource().getTrueSource() instanceof EntityPlayerMP) {
             EntityPlayerMP player = (EntityPlayerMP) event.getSource().getTrueSource();
             IPlayerKnowledge knowledge = ThaumcraftCapabilities.getKnowledge(player);
             if (knowledge.addResearch("m_OUTER_LANDS_BOSS")) {

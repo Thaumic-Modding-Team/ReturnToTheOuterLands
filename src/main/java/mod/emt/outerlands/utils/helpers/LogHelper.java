@@ -1,7 +1,7 @@
 package mod.emt.outerlands.utils.helpers;
 
 import mod.emt.outerlands.OuterLands;
-import mod.emt.outerlands.config.OuterLandsConfig;
+import mod.emt.outerlands.config.ConfigHandlerOL;
 import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -10,7 +10,7 @@ public final class LogHelper {
     private static final Logger LOG = LogManager.getLogger(OuterLands.MOD_NAME);
 
     public static boolean isDebugEnabled() {
-        return FMLLaunchHandler.isDeobfuscatedEnvironment() || OuterLandsConfig.debug.enableDebugLogging;
+        return FMLLaunchHandler.isDeobfuscatedEnvironment() || ConfigHandlerOL.debug.enableDebugLogging;
     }
 
     public static void debug(Object obj) {

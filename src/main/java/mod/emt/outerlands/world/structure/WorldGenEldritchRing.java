@@ -1,6 +1,6 @@
 package mod.emt.outerlands.world.structure;
 
-import mod.emt.outerlands.config.OuterLandsConfig;
+import mod.emt.outerlands.config.ConfigHandlerOL;
 import mod.emt.outerlands.dimension.gen.labyrinth.GenObelisk;
 import mod.emt.outerlands.dimension.gen.labyrinth.MazeHandler;
 import mod.emt.outerlands.registry.ModBlocksOL;
@@ -169,8 +169,8 @@ public class WorldGenEldritchRing extends WorldGenerator {
         int chunkZ = pos.getZ() >> 4;
 
         // Maze size from obelisks
-        int min = OuterLandsConfig.settings.minMazeSize;
-        int max = OuterLandsConfig.settings.maxMazeSize;
+        int min = ConfigHandlerOL.settings.minMazeSize;
+        int max = ConfigHandlerOL.settings.maxMazeSize;
 
         if (min % 2 == 0) {
             min++;
@@ -233,7 +233,7 @@ public class WorldGenEldritchRing extends WorldGenerator {
         }
 
         TileEldritchAltar altar = (TileEldritchAltar) tile;
-        if (random.nextDouble() < OuterLandsConfig.obelisk.crimsonCultChance) {
+        if (random.nextDouble() < ConfigHandlerOL.obelisk.crimsonCultChance) {
             altar.setSpawnType(TileEldritchAltar.SPAWN_TYPE_CRIMSON);
             generateCrimsonBanners(world, pos);
         } else {

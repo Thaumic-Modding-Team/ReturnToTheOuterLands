@@ -2,7 +2,7 @@ package mod.emt.outerlands.tiles;
 
 import com.invadermonky.thaumicapi.api.ThaumicAPI;
 import com.invadermonky.thaumicapi.api.entity.EnumPortalType;
-import mod.emt.outerlands.config.OuterLandsConfig;
+import mod.emt.outerlands.config.ConfigHandlerOL;
 import mod.emt.outerlands.dimension.gen.labyrinth.MazeHandler;
 import mod.emt.outerlands.entity.IRitualCleric;
 import mod.emt.outerlands.network.PacketHandler;
@@ -173,7 +173,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
             }
         }
 
-        int interval = crimsonPhase ? OuterLandsConfig.obelisk.reinforcementInterval : OuterLandsConfig.obelisk.guardianSpawnInterval;
+        int interval = crimsonPhase ? ConfigHandlerOL.obelisk.reinforcementInterval : ConfigHandlerOL.obelisk.guardianSpawnInterval;
 
         if (interval <= 0 || ++counter < interval) {
             return;
@@ -199,7 +199,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
             return false;
         }
 
-        int impetusCost = OuterLandsConfig.obelisk.impetusCost;
+        int impetusCost = ConfigHandlerOL.obelisk.impetusCost;
         ItemStack conductor = ItemStack.EMPTY;
 
         if (impetusCost > 0) {
@@ -306,11 +306,11 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         if (isCrimsonPhase()) {
             completeRitual();
         } else {
-            guardianInvasion = isSpawner() && world.getDifficulty() != EnumDifficulty.PEACEFUL && world.rand.nextDouble() < OuterLandsConfig.obelisk.invasionChance;
+            guardianInvasion = isSpawner() && world.getDifficulty() != EnumDifficulty.PEACEFUL && world.rand.nextDouble() < ConfigHandlerOL.obelisk.invasionChance;
 
             if (guardianInvasion) {
-                int min = Math.min(OuterLandsConfig.obelisk.minInitialGuardians, OuterLandsConfig.obelisk.guardianLimit);
-                int max = MathHelper.clamp(OuterLandsConfig.obelisk.maxInitialGuardians, min, OuterLandsConfig.obelisk.guardianLimit);
+                int min = Math.min(ConfigHandlerOL.obelisk.minInitialGuardians, ConfigHandlerOL.obelisk.guardianLimit);
+                int max = MathHelper.clamp(ConfigHandlerOL.obelisk.maxInitialGuardians, min, ConfigHandlerOL.obelisk.guardianLimit);
                 int count = MathHelper.getInt(world.rand, min, max);
 
                 for (int i = 0; i < count; i++) {
@@ -420,7 +420,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         }
 
         spawnedClerics = true;
-        clericRecruitmentCooldown = OuterLandsConfig.obelisk.reinforcementInterval;
+        clericRecruitmentCooldown = ConfigHandlerOL.obelisk.reinforcementInterval;
         markDirty();
     }
 
@@ -457,7 +457,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
 
                 if (world.spawnEntity(cleric)) {
                     spawnCultistParticles(cleric);
-                    clericRecruitmentCooldown = OuterLandsConfig.obelisk.reinforcementInterval;
+                    clericRecruitmentCooldown = ConfigHandlerOL.obelisk.reinforcementInterval;
                     markDirty();
                     return true;
                 }
@@ -564,7 +564,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
             return;
         }
 
-        int portalCount = OuterLandsConfig.obelisk.lesserPortalCount;
+        int portalCount = ConfigHandlerOL.obelisk.lesserPortalCount;
         if (portalCount <= 0) {
             return;
         }
@@ -678,7 +678,7 @@ public class TileEldritchAltar extends TileEntity implements IInteractWithCaster
         }
 
         AxisAlignedBB area = new AxisAlignedBB(pos).grow(24.0D, 16.0D, 24.0D);
-        if (world.getEntitiesWithinAABB(EntityTAEldritchGuardian.class, area, EntityTAEldritchGuardian::isEntityAlive).size() >= OuterLandsConfig.obelisk.guardianLimit) {
+        if (world.getEntitiesWithinAABB(EntityTAEldritchGuardian.class, area, EntityTAEldritchGuardian::isEntityAlive).size() >= ConfigHandlerOL.obelisk.guardianLimit) {
             return;
         }
 

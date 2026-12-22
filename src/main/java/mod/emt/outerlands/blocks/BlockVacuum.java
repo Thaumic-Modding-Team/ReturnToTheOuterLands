@@ -3,7 +3,7 @@ package mod.emt.outerlands.blocks;
 import mod.emt.outerlands.OuterLands;
 import mod.emt.outerlands.client.fx.FXVacuumVortex;
 import mod.emt.outerlands.registry.ModBlocksOL;
-import mod.emt.outerlands.utils.OLDamageSource;
+import mod.emt.outerlands.utils.DamageSourceOL;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.EnumPushReaction;
 import net.minecraft.block.material.MapColor;
@@ -327,7 +327,7 @@ public class BlockVacuum extends Block {
             }
         }
 
-        if (entity.isEntityInvulnerable(OLDamageSource.BLACK_HOLE)) {
+        if (entity.isEntityInvulnerable(DamageSourceOL.BLACK_HOLE)) {
             return;
         }
 
@@ -336,7 +336,7 @@ public class BlockVacuum extends Block {
         if (!world.isRemote && spread <= damageSpread
                 && (spread == 0 || world.rand.nextInt(100) < maxSpread - spread)) {
             entity.hurtResistantTime = 0;
-            entity.attackEntityFrom(OLDamageSource.BLACK_HOLE, spread == 0 ? 10.0F : 1.0F);
+            entity.attackEntityFrom(DamageSourceOL.BLACK_HOLE, spread == 0 ? 10.0F : 1.0F);
         }
 
         // Pull entities toward stronger vacuum blocks

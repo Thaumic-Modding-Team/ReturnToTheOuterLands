@@ -15,7 +15,7 @@ import thaumcraft.common.entities.ai.misc.AIAltarFocus;
 import thaumcraft.common.entities.monster.cult.EntityCultistCleric;
 
 @Mixin(value = AIAltarFocus.class, remap = false)
-public abstract class MixinAIAltarFocus {
+public abstract class AIAltarFocusMixin {
     @Shadow
     private EntityCultistCleric entity;
 

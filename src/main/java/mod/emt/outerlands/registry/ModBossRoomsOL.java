@@ -1,7 +1,7 @@
 package mod.emt.outerlands.registry;
 
 import mod.emt.outerlands.OuterLands;
-import mod.emt.outerlands.config.OuterLandsConfig;
+import mod.emt.outerlands.config.ConfigHandlerOL;
 import mod.emt.outerlands.dimension.gen.labyrinth.boss.BossRoomBase;
 import mod.emt.outerlands.dimension.gen.labyrinth.boss.BossRoomRegistry;
 import mod.emt.outerlands.dimension.gen.labyrinth.boss.rooms.*;
@@ -23,7 +23,7 @@ import java.util.Locale;
 
 public final class ModBossRoomsOL {
     public static void registerBossRooms() {
-        if (OuterLandsConfig.settings.includeDefaultBosses) {
+        if (ConfigHandlerOL.settings.includeDefaultBosses) {
             registerDefaultBossRooms();
         } else {
             LogHelper.debug("Default bosses are disabled.");

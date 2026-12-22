@@ -1,6 +1,6 @@
 package mod.emt.outerlands.utils.world;
 
-import mod.emt.outerlands.config.OuterLandsConfig;
+import mod.emt.outerlands.config.ConfigHandlerOL;
 import mod.emt.outerlands.network.PacketHandler;
 import mod.emt.outerlands.network.packets.PacketSinisterLodestoneUpdate;
 import mod.emt.outerlands.registry.ModDimensionsOL;
@@ -35,11 +35,11 @@ public final class EldritchLocatorSearchManager {
         int dimension = world.provider.getDimension();
 
         if (dimension == 0) {
-            return WorldHelper.findNearestStructure(world, pos, WorldSavedDataOL.ELDRITCH_ALTAR, OuterLandsConfig.obelisk.lodestoneSearchRange);
+            return WorldHelper.findNearestStructure(world, pos, WorldSavedDataOL.ELDRITCH_ALTAR, ConfigHandlerOL.obelisk.lodestoneSearchRange);
         }
 
         if (ModDimensionsOL.OUTER_LANDS != null && dimension == ModDimensionsOL.OUTER_LANDS.getId()) {
-            return WorldHelper.findNearestStructure(world, pos, WorldSavedDataOL.ELDRITCH_PORTAL, OuterLandsConfig.obelisk.lodestoneSearchRange);
+            return WorldHelper.findNearestStructure(world, pos, WorldSavedDataOL.ELDRITCH_PORTAL, ConfigHandlerOL.obelisk.lodestoneSearchRange);
         }
 
         return null;

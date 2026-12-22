@@ -26,7 +26,7 @@ import thecodex6824.thaumicaugmentation.common.entity.EntityTAEldritchGuardian;
 
 // Restricts excessive Eldritch Guardian spawns
 @Mod.EventBusSubscriber(modid = OuterLands.MOD_ID)
-public class SpawnRestrictionsEvent {
+public class SpawnEventHandler {
     @SubscribeEvent
     public static void onCheckSpawn(LivingSpawnEvent.CheckSpawn event) {
         World world = event.getWorld();

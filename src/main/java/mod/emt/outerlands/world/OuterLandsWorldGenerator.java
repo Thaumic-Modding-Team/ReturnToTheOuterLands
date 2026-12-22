@@ -1,6 +1,6 @@
 package mod.emt.outerlands.world;
 
-import mod.emt.outerlands.config.OuterLandsConfig;
+import mod.emt.outerlands.config.ConfigHandlerOL;
 import mod.emt.outerlands.dimension.gen.labyrinth.MazeHandler;
 import mod.emt.outerlands.registry.ModDimensionsOL;
 import mod.emt.outerlands.world.structure.WorldGenEldritchRing;
@@ -48,9 +48,9 @@ public class OuterLandsWorldGenerator implements IWorldGenerator {
             return;
         }
 
-        int obeliskWeight = OuterLandsConfig.structures.eldritchObeliskWeight;
-        int hilltopWeight = OuterLandsConfig.structures.hilltopStonesWeight;
-        int totemWeight = OuterLandsConfig.structures.eldritchTotemWeight;
+        int obeliskWeight = ConfigHandlerOL.structures.eldritchObeliskWeight;
+        int hilltopWeight = ConfigHandlerOL.structures.hilltopStonesWeight;
+        int totemWeight = ConfigHandlerOL.structures.eldritchTotemWeight;
 
         if (obeliskWeight > 0 && random.nextInt(obeliskWeight) == 0) {
             BlockPos pos = getStructurePosition(world, random, chunkX, chunkZ, 3);
@@ -86,7 +86,7 @@ public class OuterLandsWorldGenerator implements IWorldGenerator {
         double dx = (double) x - spawn.getX();
         double dz = (double) z - spawn.getZ();
 
-        if (dx * dx + dz * dz < OuterLandsConfig.structures.spawnDistance * OuterLandsConfig.structures.spawnDistance) {
+        if (dx * dx + dz * dz < ConfigHandlerOL.structures.spawnDistance * ConfigHandlerOL.structures.spawnDistance) {
             return null;
         }
 
