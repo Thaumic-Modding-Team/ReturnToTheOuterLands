@@ -4,17 +4,21 @@
 [![Requires Thaumic Augmentation](https://img.shields.io/badge/Requires-Thaumic_Augmentation-593B91.svg?labelColor=241A35&style=for-the-badge)](https://www.curseforge.com/minecraft/mc-mods/thaumic-augmentation)
 [![Requires ThaumicAPI](https://img.shields.io/badge/Requires-ThaumicAPI-593B91.svg?labelColor=241A35&style=for-the-badge)](https://www.curseforge.com/minecraft/mc-mods/thaumicapi)
 
+### Latest versions of [Thaumcraft Fix](https://www.curseforge.com/minecraft/mc-mods/thaumcraftfix) and [ThaumicTweaker](https://www.curseforge.com/minecraft/mc-mods/thaumictweaker) are recommended to fix many bugs related to Thaumcraft 6!
+
+### For an even fuller experience, you can also install [Thaumic Fracture](https://www.curseforge.com/minecraft/mc-mods/thaumic-fracture) to have a third dimension into Thaumcraft's endgame.
+
 Return to the Outer Lands is an addon for Thaumcraft 6 that adds a new dimension based on the original Outer Lands from previous Thaumcraft versions.
 
 The Outer Lands was a staple in Thaumcraft since Thaumcraft 4, but was notably absent from Thaumcraft 6. Return to the Outer Lands is a faithful recreation of this labyrinthian dimension, expanding on Thaumcraft's endgame content.
 
-To enter The Outer Lands, you will need to journey into Thaumic Augmentation's Emptiness and conquer an eldritch spire. Once a spire has been conquered, place four Eldritch Eyes into an Eldritch Obelisks and charge the altar with Impetus to activate the portal.
+To enter The Outer Lands, you will need to journey into Thaumic Augmentation's Emptiness and conquer an Eldritch Spire. Once a spire has been conquered, place four Eldritch Eyes into an Eldritch Obelisks and charge the altar with Impetus to activate the portal.
 
 ---
 
 ## Bosses
 
-Each labyrinth contains between one and four bosses, ranging from Thaumic Augmentation's Eldritch Golem or Eldritch Warden, to restored Thaumcraft 6 bosses such as the Crimson Praetor and Giant Taintacle. 
+Each labyrinth contains between one and four bosses, ranging from Thaumic Augmentation's Eldritch Golem or Eldritch Warden, to restored Thaumcraft 6 bosses such as the Greater Crimson Portal, Crimson Praetor and Giant Taintacle. 
 
 Using the configuration, you can even configure the boss rooms to include your own bosses!
 
