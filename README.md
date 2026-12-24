@@ -4,9 +4,9 @@
 [![Requires Thaumic Augmentation](https://img.shields.io/badge/Requires-Thaumic_Augmentation-593B91.svg?labelColor=241A35&style=for-the-badge)](https://www.curseforge.com/minecraft/mc-mods/thaumic-augmentation)
 [![Requires ThaumicAPI](https://img.shields.io/badge/Requires-ThaumicAPI-593B91.svg?labelColor=241A35&style=for-the-badge)](https://www.curseforge.com/minecraft/mc-mods/thaumicapi)
 
-### Latest versions of [Thaumcraft Fix](https://www.curseforge.com/minecraft/mc-mods/thaumcraftfix) and [ThaumicTweaker](https://www.curseforge.com/minecraft/mc-mods/thaumictweaker) are recommended to fix many bugs related to Thaumcraft 6!
+### The latest versions of [Thaumcraft Fix](https://www.curseforge.com/minecraft/mc-mods/thaumcraftfix) and [ThaumicTweaker](https://www.curseforge.com/minecraft/mc-mods/thaumictweaker) are recommended to fix many bugs related to Thaumcraft 6!
 
-### For an even fuller experience, you can also install [Thaumic Fracture](https://www.curseforge.com/minecraft/mc-mods/thaumic-fracture) to have a third dimension into Thaumcraft's endgame.
+### For additional content, include [Thaumic Fracture](https://www.curseforge.com/minecraft/mc-mods/thaumic-fracture) to add a third dimension to Thaumcraft's endgame.
 
 Return to the Outer Lands is an addon for Thaumcraft 6 that adds a new dimension based on the original Outer Lands from previous Thaumcraft versions.
 
